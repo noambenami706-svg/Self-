@@ -5,6 +5,7 @@ import { db, schema } from "../db/index.js";
 import { allowedGroups } from "../whatsapp/groups.js";
 import { MASHOV_ENDPOINTS } from "../connectors/school/mashov.js";
 import { activityDetails, recentActivities, stravaConfigured } from "../connectors/strava/strava.js";
+import { forecast } from "../connectors/weather/weather.js";
 import { createBotEvent, deleteBotEvent, googleConfigured, listEvents } from "../connectors/google/calendar.js";
 import { getMashov, mashovConfigured, trimForModel } from "../connectors/school/mashovService.js";
 
@@ -370,6 +371,21 @@ const stravaDetails = betaZodTool({
   },
 });
 
+// ---------- מזג אוויר ----------
+
+const weather = betaZodTool({
+  name: "get_weather",
+  description: "תחזית מזג אוויר במזכרת בתיה: סיכום יומי ופירוט כל 3 שעות (טמפרטורה, גשם, רוח, שקיעה).",
+  inputSchema: z.object({ days: z.number().int().min(1).max(7).optional().describe("ברירת מחדל 1 (היום)") }),
+  run: async ({ days }) => {
+    try {
+      return await forecast(days ?? 1);
+    } catch (err) {
+      return `שגיאה במזג האוויר: ${err instanceof Error ? err.message : String(err)}`;
+    }
+  },
+});
+
 // ---------- תזכורות ----------
 
 const addReminder = betaZodTool({
@@ -456,6 +472,7 @@ export const tools = [
   calendarListEvents,
   calendarCreateEvent,
   calendarDeleteEvent,
+  weather,
   stravaRecent,
   stravaDetails,
   addReminder,
