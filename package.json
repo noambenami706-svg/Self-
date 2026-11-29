@@ -17,8 +17,15 @@
     "set-key": "tsx scripts/set-key.ts",
     "set-mashov": "tsx scripts/set-mashov.ts",
     "google-auth": "tsx scripts/google-auth.ts",
-    "update": "git checkout -- package-lock.json && git pull && npm ci",
-    "strava-auth": "tsx scripts/strava-auth.ts"
+    "update": "tsx scripts/service.ts stop && git checkout -- package-lock.json && git pull && npm ci && tsx scripts/service.ts start-if-installed",
+    "strava-auth": "tsx scripts/strava-auth.ts",
+    "bot-install": "tsx scripts/service.ts install",
+    "bot-uninstall": "tsx scripts/service.ts uninstall",
+    "bot-start": "tsx scripts/service.ts start",
+    "bot-stop": "tsx scripts/service.ts stop",
+    "bot-restart": "tsx scripts/service.ts restart",
+    "bot-status": "tsx scripts/service.ts status",
+    "bot-log": "tsx scripts/service.ts log"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",
