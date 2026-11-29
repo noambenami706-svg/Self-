@@ -29,8 +29,11 @@ mkdirSync(dataDir, { recursive: true });
 
 function ps(script: string): string {
   // מקודד את הסקריפט כדי לא להסתבך עם מרכאות ותווים מיוחדים
-  const encoded = Buffer.from(script, "utf16le").toString("base64");
-  return execSync(`powershell -NoProfile -NonInteractive -EncodedCommand ${encoded}`, { encoding: "utf8" }).trim();
+  const encoded = Buffer.from(`$ProgressPreference='SilentlyContinue'; ${script}`, "utf16le").toString("base64");
+  return execSync(`powershell -NoProfile -NonInteractive -EncodedCommand ${encoded}`, {
+    encoding: "utf8",
+    stdio: ["ignore", "pipe", "ignore"],
+  }).trim();
 }
 
 /** מזהי התהליכים של הבוט (הלולאה, npm, ו-node שמריץ את src/index.ts). */
