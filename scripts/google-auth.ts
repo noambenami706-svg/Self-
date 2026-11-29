@@ -67,5 +67,5 @@ const { tokens } = await client.getToken(code);
 writeFileSync(TOKEN_PATH, JSON.stringify(tokens, null, 1));
 client.setCredentials(tokens);
 await ensureBotCalendar(calendar({ version: "v3", auth: client }));
-console.log(`✅ יומן גוגל מחובר. הבוט כותב ליומן בשם "${BOT_CALENDAR_NAME}". מפעילים את הבוט מחדש: npm start`);
+console.log(`✅ יומן גוגל מחובר. הבוט כותב ליומן בשם "${BOT_CALENDAR_NAME}". מפעילים את הבוט מחדש: npm run bot-restart`);
 process.exit(0);

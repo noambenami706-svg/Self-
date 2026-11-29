@@ -60,4 +60,4 @@ for (const ep of MASHOV_ENDPOINTS) {
     console.log(`  ❌ ${ep}`);
   }
 }
-console.log("\nסיימנו. מפעילים את הבוט מחדש: npm start");
+console.log("\nסיימנו. מפעילים את הבוט מחדש: npm run bot-restart");

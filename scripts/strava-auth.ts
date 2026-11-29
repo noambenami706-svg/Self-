@@ -52,5 +52,5 @@ const code = await new Promise<string>((resolve, reject) => {
 
 await exchangeToken({ grant_type: "authorization_code", code }, clientId, clientSecret);
 setEnvValues({ STRAVA_CLIENT_ID: clientId, STRAVA_CLIENT_SECRET: clientSecret });
-console.log("✅ סטראבה מחוברת. מפעילים את הבוט מחדש: npm start");
+console.log("✅ סטראבה מחוברת. מפעילים את הבוט מחדש: npm run bot-restart");
 process.exit(0);
