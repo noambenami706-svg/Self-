@@ -12,6 +12,11 @@ const schema = z.object({
     .regex(/^\d{2}:\d{2}$/, "צריך להיות בפורמט HH:MM, למשל 07:15")
     .default("07:15"),
   BOT_PREFIX: z.string().min(1).default("/בוט"),
+  /** שעת סיכום התיק היומי (ב'–ו', אחרי סגירת וול סטריט). */
+  PORTFOLIO_SUMMARY_TIME: z
+    .string()
+    .regex(/^\d{2}:\d{2}$/)
+    .default("23:15"),
   /** שעת הסיכום השבועי במוצאי שבת. */
   WEEKLY_SUMMARY_TIME: z
     .string()

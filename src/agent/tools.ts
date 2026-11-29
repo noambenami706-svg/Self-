@@ -7,7 +7,7 @@ import { MASHOV_ENDPOINTS } from "../connectors/school/mashov.js";
 import { activityDetails, recentActivities, stravaConfigured } from "../connectors/strava/strava.js";
 import { forecast } from "../connectors/weather/weather.js";
 import { shabbatTimes } from "../connectors/shabbat/shabbat.js";
-import { quote, usdIls } from "../connectors/market/prices.js";
+import { computePortfolios } from "../connectors/market/portfolio.js";
 import { createBotEvent, deleteBotEvent, googleConfigured, listEvents } from "../connectors/google/calendar.js";
 import { getMashov, mashovConfigured, trimForModel } from "../connectors/school/mashovService.js";
 
@@ -456,45 +456,18 @@ const portfolioValue = betaZodTool({
     "מחזיר לכל נייר: כמות, מחיר, שווי בשקלים, שינוי יומי, רווח/הפסד מול מחיר הקנייה, וסיכום לתיק.",
   inputSchema: z.object({ portfolio: z.string().optional().describe("ריק = כל התיקים") }),
   run: async ({ portfolio }) => {
-    const rows = await db
-      .select()
-      .from(schema.holdings)
-      .where(portfolio ? eq(schema.holdings.portfolio, portfolio) : undefined);
-    if (!rows.length) return "אין תיקים שמורים. אפשר לשלוח צילום מסך של התיק.";
-    const fx = (await usdIls()) ?? 3.7;
-    const now = new Date().toISOString();
-    const byPortfolio = new Map<string, string[]>();
-    const totals = new Map<string, { value: number; cost: number; day: number }>();
-    for (const h of rows) {
-      let price = h.lastPrice;
-      let prev: number | null = null;
-      let src = h.lastPriceSource === "screenshot" && h.lastPriceAt ? `מצילום ${h.lastPriceAt.slice(0, 10)}` : "אין מחיר";
-      if (h.ticker) {
-        const q = await quote(h.ticker).catch(() => undefined);
-        if (q) {
-          price = q.price;
-          prev = q.previousClose;
-          src = "בורסה";
-          await db.update(schema.holdings).set({ lastPrice: q.price, lastPriceAt: now, lastPriceSource: "market" }).where(eq(schema.holdings.id, h.id));
-        }
-      }
-      const rate = h.currency === "USD" ? fx : 1;
-      const value = price != null ? price * h.quantity * rate : 0;
-      const cost = h.avgCost != null ? h.avgCost * h.quantity * rate : 0;
-      const day = prev != null && price != null ? (price - prev) * h.quantity * rate : 0;
-      const t = totals.get(h.portfolio) ?? { value: 0, cost: 0, day: 0 };
-      totals.set(h.portfolio, { value: t.value + value, cost: t.cost + (h.avgCost != null ? cost : value), day: t.day + day });
-      const pl = h.avgCost != null && price != null ? `${(((price - h.avgCost) / h.avgCost) * 100).toFixed(1)}%` : "?";
-      const dayPct = prev ? `${(((price! - prev) / prev) * 100).toFixed(2)}%` : "?";
-      (byPortfolio.get(h.portfolio) ?? byPortfolio.set(h.portfolio, []).get(h.portfolio)!).push(
-        `${h.name}${h.ticker ? ` (${h.ticker})` : ""}: ${h.quantity} יח' × ${price ?? "?"} ${h.currency} = ₪${Math.round(value).toLocaleString("he-IL")} | היום ${dayPct} | מול קנייה ${pl} | מחיר: ${src}`,
-      );
-    }
+    const { fx, portfolios } = await computePortfolios(portfolio);
+    if (!portfolios.length) return "אין תיקים שמורים. אפשר לשלוח צילום מסך של התיק.";
+    const n = (x: number) => Math.round(x).toLocaleString("he-IL");
     const out: string[] = [`שער דולר: ${fx.toFixed(3)}`];
-    for (const [p, lines] of byPortfolio) {
-      const t = totals.get(p)!;
-      const plPct = t.cost ? (((t.value - t.cost) / t.cost) * 100).toFixed(1) : "?";
-      out.push(`\nתיק "${p}": שווי ₪${Math.round(t.value).toLocaleString("he-IL")} | היום ₪${Math.round(t.day).toLocaleString("he-IL")} | רווח/הפסד ${plPct}%`, ...lines);
+    for (const p of portfolios) {
+      const plPct = p.costIls ? (((p.valueIls - p.costIls) / p.costIls) * 100).toFixed(1) : "?";
+      out.push(`\nתיק "${p.name}": שווי ₪${n(p.valueIls)} | היום ₪${n(p.dayIls)} | רווח/הפסד ${plPct}%`);
+      for (const h of p.holdings) {
+        out.push(
+          `${h.name}${h.ticker ? ` (${h.ticker})` : ""}: ${h.quantity} יח' × ${h.price ?? "?"} ${h.currency} = ₪${n(h.valueIls)} | היום ${h.dayPct != null ? `${h.dayPct.toFixed(2)}%` : "?"} | מול קנייה ${h.plPct != null ? `${h.plPct.toFixed(1)}%` : "?"} | מחיר: ${h.priceSource}`,
+        );
+      }
     }
     return out.join("\n");
   },

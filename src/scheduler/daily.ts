@@ -2,6 +2,7 @@ import { and, eq, lte } from "drizzle-orm";
 import { config } from "../config.js";
 import { db, schema } from "../db/index.js";
 import { runAgent } from "../agent/agent.js";
+import { eveningPortfolioMessage } from "../connectors/market/portfolio.js";
 
 type Send = (text: string) => Promise<void>;
 
@@ -62,6 +63,7 @@ _<טווח תאריכים של השבוע הבא>_
 
 let lastBriefingDate = "";
 let lastWeeklyDate = "";
+let lastPortfolioDate = "";
 let started = false;
 
 /** תדריך בוקר + שליחת תזכורות שהגיע זמנן. בודק כל 30 שניות. */
@@ -98,6 +100,17 @@ export function startDailyScheduler(send: Send): void {
       }
     }
 
+    // סיכום תיק יומי – ב'–ו' (ימי מסחר בוול סטריט), בלי Claude
+    if (["Mon", "Tue", "Wed", "Thu", "Fri"].includes(now.weekday) && now.time >= config.PORTFOLIO_SUMMARY_TIME && lastPortfolioDate !== now.date) {
+      lastPortfolioDate = now.date;
+      try {
+        const msg = await eveningPortfolioMessage();
+        if (msg) await send(msg);
+      } catch (err) {
+        console.error("סיכום תיק נכשל:", err);
+      }
+    }
+
     // תדריך בוקר
     if (now.time >= config.MORNING_BRIEFING_TIME && now.time < "12:00" && lastBriefingDate !== now.date) {
       lastBriefingDate = now.date;
@@ -115,6 +128,7 @@ export function startDailyScheduler(send: Send): void {
   const now = israelNow();
   if (now.time >= config.MORNING_BRIEFING_TIME) lastBriefingDate = now.date;
   if (now.weekday === "Sat" && now.time >= config.WEEKLY_SUMMARY_TIME) lastWeeklyDate = now.date;
+  if (now.time >= config.PORTFOLIO_SUMMARY_TIME) lastPortfolioDate = now.date;
 
   setInterval(() => void tick().catch((e) => console.error(e)), 30_000);
   void tick().catch((e) => console.error(e));
