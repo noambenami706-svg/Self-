@@ -11,7 +11,7 @@ import { mashovConfigured } from "./connectors/school/mashovService.js";
 import { googleConfigured } from "./connectors/google/calendar.js";
 import { stravaConfigured } from "./connectors/strava/strava.js";
 import { startMashovWatch } from "./scheduler/mashovWatch.js";
-import { sendBriefingNow, startDailyScheduler } from "./scheduler/daily.js";
+import { sendBriefingNow, sendWeeklyNow, startDailyScheduler } from "./scheduler/daily.js";
 import { startGroupWatch } from "./scheduler/groupWatch.js";
 import { ensureNtfyTopic, push } from "./notify/ntfy.js";
 
@@ -80,6 +80,11 @@ await startWhatsApp({
         if (/^(תדריך|תדריך בוקר)$/.test(incoming.text.trim())) {
           await wa.sock.sendPresenceUpdate("composing", incoming.chatJid);
           await sendBriefingNow((t) => wa.sendTo(incoming.chatJid, t));
+          return;
+        }
+        if (/^סיכום( שבועי)?$/.test(incoming.text.trim())) {
+          await wa.sock.sendPresenceUpdate("composing", incoming.chatJid);
+          await sendWeeklyNow((t) => wa.sendTo(incoming.chatJid, t));
           return;
         }
         const attachment = await extractAttachment(incoming.msg);

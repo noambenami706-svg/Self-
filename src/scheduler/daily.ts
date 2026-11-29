@@ -40,7 +40,25 @@ _<יום בשבוע> · <תאריך>_
 ━━━━━━━━━━
 ⏰ <דברים לעשות היום: הגשה, תשלום, להביא משהו>`;
 
+const WEEKLY_PROMPT = `[משימה אוטומטית – סיכום שבועי, מוצאי שבת] כתוב לנועם סיכום שבועי. לפני שאתה כותב, תבדוק עם הכלים:
+מה היה השבוע שעבר: ריצות ואימונים בסטראבה מול תוכנית האימונים (strava_recent_activities, 7 ימים), שקילות (get_weight_history), ציונים חדשים (mashov_get grades).
+מה מחכה בשבוע הבא (ראשון–שישי): היומן (calendar_list_events, 7 ימים מחר), מערכת שעות וימים עם נעלי ספורט (get_timetable), מבחנים/תשלומים/אירועים מהקבוצות (get_group_messages, 7 ימים אחורה), צופים (פעולות שלישי ושישי, הגשות ראשון ורביעי), אימונים לפי התוכנית, תזכורות פתוחות (list_reminders).
+כתוב בדיוק במבנה הזה (שורה בלי מידע – משמיטים; בלי הקדמות):
+📊 *סיכום שבועי*
+_<טווח תאריכים של השבוע הבא>_
+━━━━━━━━━━
+🔙 *השבוע שעבר*
+🏃 *ריצות:* <כמה ק"מ / כמה אימונים, מול התוכנית>
+⚖️ *משקל:* <שינוי, אם יש שקילות>
+📝 *ציונים:* <ציונים חדשים, אם יש>
+━━━━━━━━━━
+🔜 *השבוע הבא*
+<שורה לכל יום שיש בו משהו מיוחד: אימוג'י + *יום:* + מה (מבחן, אירוע, צופים, אימון, נעלי ספורט)>
+━━━━━━━━━━
+⏰ <דברים לעשות/להכין השבוע: תשלומים, הגשות, ציוד>`;
+
 let lastBriefingDate = "";
+let lastWeeklyDate = "";
 let started = false;
 
 /** תדריך בוקר + שליחת תזכורות שהגיע זמנן. בודק כל 30 שניות. */
@@ -63,8 +81,21 @@ export function startDailyScheduler(send: Send): void {
       }
     }
 
-    // תדריך בוקר
+    // סיכום שבועי – מוצאי שבת
     const now = israelNow();
+    if (now.weekday === "Sat" && now.time >= config.WEEKLY_SUMMARY_TIME && lastWeeklyDate !== now.date) {
+      lastWeeklyDate = now.date;
+      if (config.ANTHROPIC_API_KEY) {
+        try {
+          console.log("📊 שולח סיכום שבועי...");
+          await send(await runAgent(WEEKLY_PROMPT, undefined, { savedAs: "[סיכום שבועי אוטומטי]", strong: true }));
+        } catch (err) {
+          console.error("סיכום שבועי נכשל:", err);
+        }
+      }
+    }
+
+    // תדריך בוקר
     if (now.time >= config.MORNING_BRIEFING_TIME && now.time < "12:00" && lastBriefingDate !== now.date) {
       lastBriefingDate = now.date;
       if (!config.ANTHROPIC_API_KEY) return;
@@ -77,16 +108,22 @@ export function startDailyScheduler(send: Send): void {
     }
   };
 
-  // אם הבוט עלה אחרי שעת התדריך – לא שולחים היום (רק ממחר)
+  // אם הבוט עלה אחרי שעת התדריך/הסיכום – לא שולחים היום (רק בפעם הבאה)
   const now = israelNow();
   if (now.time >= config.MORNING_BRIEFING_TIME) lastBriefingDate = now.date;
+  if (now.weekday === "Sat" && now.time >= config.WEEKLY_SUMMARY_TIME) lastWeeklyDate = now.date;
 
   setInterval(() => void tick().catch((e) => console.error(e)), 30_000);
   void tick().catch((e) => console.error(e));
-  console.log(`🌅 תדריך בוקר כל יום ב-${config.MORNING_BRIEFING_TIME} · ⏰ תזכורות פעילות`);
+  console.log(`🌅 תדריך בוקר כל יום ב-${config.MORNING_BRIEFING_TIME} · 📊 סיכום שבועי במוצ"ש ב-${config.WEEKLY_SUMMARY_TIME} · ⏰ תזכורות פעילות`);
 }
 
 /** שולח תדריך עכשיו (לבדיקה, או כשנועם מבקש). */
 export async function sendBriefingNow(send: Send): Promise<void> {
   await send(await runAgent(BRIEFING_PROMPT, undefined, { savedAs: "[תדריך בוקר לפי בקשה]", strong: true }));
+}
+
+/** שולח סיכום שבועי עכשיו (כשנועם מבקש). */
+export async function sendWeeklyNow(send: Send): Promise<void> {
+  await send(await runAgent(WEEKLY_PROMPT, undefined, { savedAs: "[סיכום שבועי לפי בקשה]", strong: true }));
 }
