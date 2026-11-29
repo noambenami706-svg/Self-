@@ -149,3 +149,21 @@ export const weightLog = sqliteTable("weight_log", {
   note: text("note"),
   createdAt: createdAt(),
 });
+
+/** החזקות בתיקי ההשקעות (בלי שום סיסמה – רק מה שנועם מסר או צילם). */
+export const holdings = sqliteTable("holdings", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  portfolio: text("portfolio").notNull(), // למשל "לאומי טרייד"
+  name: text("name").notNull(),
+  /** סימול ב-Yahoo למשיכת מחיר אוטומטית (AAPL, VOO, TEVA.TA). ריק = אין מחיר אוטומטי. */
+  ticker: text("ticker"),
+  securityNumber: text("security_number"),
+  quantity: real("quantity").notNull(),
+  /** מחיר קנייה ממוצע ליחידה, במטבע של הנייר. */
+  avgCost: real("avg_cost"),
+  currency: text("currency").notNull().default("ILS"), // ILS / USD
+  /** המחיר האחרון הידוע (מהבורסה או מצילום המסך) ליחידה. */
+  lastPrice: real("last_price"),
+  lastPriceAt: text("last_price_at"),
+  lastPriceSource: text("last_price_source"), // market / screenshot
+});

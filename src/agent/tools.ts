@@ -7,6 +7,7 @@ import { MASHOV_ENDPOINTS } from "../connectors/school/mashov.js";
 import { activityDetails, recentActivities, stravaConfigured } from "../connectors/strava/strava.js";
 import { forecast } from "../connectors/weather/weather.js";
 import { shabbatTimes } from "../connectors/shabbat/shabbat.js";
+import { quote, usdIls } from "../connectors/market/prices.js";
 import { createBotEvent, deleteBotEvent, googleConfigured, listEvents } from "../connectors/google/calendar.js";
 import { getMashov, mashovConfigured, trimForModel } from "../connectors/school/mashovService.js";
 
@@ -402,6 +403,103 @@ const shabbat = betaZodTool({
   },
 });
 
+// ---------- תיק השקעות ----------
+
+const holdingSchema = z.object({
+  name: z.string(),
+  ticker: z
+    .string()
+    .optional()
+    .describe("סימול Yahoo אם ידוע: מניה/תעודה אמריקאית (AAPL, VOO, QQQ) או מניה בת\"א עם .TA (TEVA.TA, LUMI.TA). לקרנות ותעודות סל ישראליות לפי מספר נייר – להשאיר ריק"),
+  security_number: z.string().optional(),
+  quantity: z.number(),
+  avg_cost: z.number().optional().describe("מחיר קנייה ממוצע ליחידה, במטבע הנייר, בשקלים (לא אגורות)"),
+  currency: z.enum(["ILS", "USD"]),
+  price: z.number().optional().describe("המחיר ליחידה שמופיע בצילום, בשקלים (לא אגורות) או בדולרים"),
+});
+
+const portfolioSetHoldings = betaZodTool({
+  name: "portfolio_set_holdings",
+  description:
+    "שומר את כל ההחזקות של תיק השקעות אחד (מחליף את מה שהיה). משמש כשנועם שולח צילום מסך של התיק או מפרט מה יש לו. " +
+    "לשמירה של קנייה/מכירה: קרא קודם את התיק (portfolio_value), עדכן את הכמות, ושלח את כל הרשימה.",
+  inputSchema: z.object({ portfolio: z.string().describe('שם התיק, למשל "לאומי טרייד"'), holdings: z.array(holdingSchema) }),
+  run: async ({ portfolio, holdings }) => {
+    const now = new Date().toISOString();
+    await db.transaction(async (tx) => {
+      await tx.delete(schema.holdings).where(eq(schema.holdings.portfolio, portfolio));
+      if (holdings.length) {
+        await tx.insert(schema.holdings).values(
+          holdings.map((h) => ({
+            portfolio,
+            name: h.name,
+            ticker: h.ticker || null,
+            securityNumber: h.security_number ?? null,
+            quantity: h.quantity,
+            avgCost: h.avg_cost ?? null,
+            currency: h.currency,
+            lastPrice: h.price ?? null,
+            lastPriceAt: h.price != null ? now : null,
+            lastPriceSource: h.price != null ? "screenshot" : null,
+          })),
+        );
+      }
+    });
+    return `נשמרו ${holdings.length} החזקות בתיק "${portfolio}".`;
+  },
+});
+
+const portfolioValue = betaZodTool({
+  name: "portfolio_value",
+  description:
+    "שווי התיק עכשיו: מושך מחירים עדכניים מהבורסה לניירות עם סימול, ולשאר משתמש במחיר האחרון מצילום המסך (עם התאריך). " +
+    "מחזיר לכל נייר: כמות, מחיר, שווי בשקלים, שינוי יומי, רווח/הפסד מול מחיר הקנייה, וסיכום לתיק.",
+  inputSchema: z.object({ portfolio: z.string().optional().describe("ריק = כל התיקים") }),
+  run: async ({ portfolio }) => {
+    const rows = await db
+      .select()
+      .from(schema.holdings)
+      .where(portfolio ? eq(schema.holdings.portfolio, portfolio) : undefined);
+    if (!rows.length) return "אין תיקים שמורים. אפשר לשלוח צילום מסך של התיק.";
+    const fx = (await usdIls()) ?? 3.7;
+    const now = new Date().toISOString();
+    const byPortfolio = new Map<string, string[]>();
+    const totals = new Map<string, { value: number; cost: number; day: number }>();
+    for (const h of rows) {
+      let price = h.lastPrice;
+      let prev: number | null = null;
+      let src = h.lastPriceSource === "screenshot" && h.lastPriceAt ? `מצילום ${h.lastPriceAt.slice(0, 10)}` : "אין מחיר";
+      if (h.ticker) {
+        const q = await quote(h.ticker).catch(() => undefined);
+        if (q) {
+          price = q.price;
+          prev = q.previousClose;
+          src = "בורסה";
+          await db.update(schema.holdings).set({ lastPrice: q.price, lastPriceAt: now, lastPriceSource: "market" }).where(eq(schema.holdings.id, h.id));
+        }
+      }
+      const rate = h.currency === "USD" ? fx : 1;
+      const value = price != null ? price * h.quantity * rate : 0;
+      const cost = h.avgCost != null ? h.avgCost * h.quantity * rate : 0;
+      const day = prev != null && price != null ? (price - prev) * h.quantity * rate : 0;
+      const t = totals.get(h.portfolio) ?? { value: 0, cost: 0, day: 0 };
+      totals.set(h.portfolio, { value: t.value + value, cost: t.cost + (h.avgCost != null ? cost : value), day: t.day + day });
+      const pl = h.avgCost != null && price != null ? `${(((price - h.avgCost) / h.avgCost) * 100).toFixed(1)}%` : "?";
+      const dayPct = prev ? `${(((price! - prev) / prev) * 100).toFixed(2)}%` : "?";
+      (byPortfolio.get(h.portfolio) ?? byPortfolio.set(h.portfolio, []).get(h.portfolio)!).push(
+        `${h.name}${h.ticker ? ` (${h.ticker})` : ""}: ${h.quantity} יח' × ${price ?? "?"} ${h.currency} = ₪${Math.round(value).toLocaleString("he-IL")} | היום ${dayPct} | מול קנייה ${pl} | מחיר: ${src}`,
+      );
+    }
+    const out: string[] = [`שער דולר: ${fx.toFixed(3)}`];
+    for (const [p, lines] of byPortfolio) {
+      const t = totals.get(p)!;
+      const plPct = t.cost ? (((t.value - t.cost) / t.cost) * 100).toFixed(1) : "?";
+      out.push(`\nתיק "${p}": שווי ₪${Math.round(t.value).toLocaleString("he-IL")} | היום ₪${Math.round(t.day).toLocaleString("he-IL")} | רווח/הפסד ${plPct}%`, ...lines);
+    }
+    return out.join("\n");
+  },
+});
+
 // ---------- תזכורות ----------
 
 const addReminder = betaZodTool({
@@ -490,6 +588,8 @@ export const tools = [
   calendarDeleteEvent,
   weather,
   shabbat,
+  portfolioSetHoldings,
+  portfolioValue,
   stravaRecent,
   stravaDetails,
   addReminder,
