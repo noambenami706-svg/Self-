@@ -9,6 +9,7 @@ import { allowedGroups, resolveAllowedGroups } from "./whatsapp/groups.js";
 import { extractAttachment } from "./whatsapp/media.js";
 import { mashovConfigured } from "./connectors/school/mashovService.js";
 import { googleConfigured } from "./connectors/google/calendar.js";
+import { stravaConfigured } from "./connectors/strava/strava.js";
 import { startMashovWatch } from "./scheduler/mashovWatch.js";
 import { sendBriefingNow, startDailyScheduler } from "./scheduler/daily.js";
 
@@ -27,6 +28,7 @@ status(groupCount > 0, `קבוצות ווטסאפ (${groupCount})`, "npm run lis
 status(mashovConfigured(), "משו\"ב", "npm run set-mashov");
 status(!!config.SHAHAF_USERNAME, "שחף", "צריך פרטי כניסה מבית הספר");
 status(googleConfigured(), "יומן גוגל", "npm run google-auth");
+status(stravaConfigured(), "סטראבה", "npm run strava-auth");
 console.log(`\nתדריך בוקר: ${config.MORNING_BRIEFING_TIME} · קידומת: ${config.BOT_PREFIX}\n`);
 
 function friendlyError(err: unknown): string {

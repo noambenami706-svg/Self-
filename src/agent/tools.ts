@@ -4,6 +4,7 @@ import { z } from "zod";
 import { db, schema } from "../db/index.js";
 import { allowedGroups } from "../whatsapp/groups.js";
 import { MASHOV_ENDPOINTS } from "../connectors/school/mashov.js";
+import { activityDetails, recentActivities, stravaConfigured } from "../connectors/strava/strava.js";
 import { createBotEvent, deleteBotEvent, googleConfigured, listEvents } from "../connectors/google/calendar.js";
 import { getMashov, mashovConfigured, trimForModel } from "../connectors/school/mashovService.js";
 
@@ -339,6 +340,36 @@ const calendarDeleteEvent = betaZodTool({
   },
 });
 
+// ---------- סטראבה ----------
+
+const stravaRecent = betaZodTool({
+  name: "strava_recent_activities",
+  description: "הפעילויות של נועם בסטראבה (ריצות, אימונים) מהימים האחרונים: מרחק, זמן, קצב, דופק.",
+  inputSchema: z.object({ days: z.number().int().min(1).max(60).optional().describe("ברירת מחדל 7") }),
+  run: async ({ days }) => {
+    if (!stravaConfigured()) return "סטראבה עוד לא מחוברת (צריך להריץ במחשב: npm run strava-auth).";
+    try {
+      return await recentActivities(days ?? 7);
+    } catch (err) {
+      return `שגיאה בסטראבה: ${err instanceof Error ? err.message : String(err)}`;
+    }
+  },
+});
+
+const stravaDetails = betaZodTool({
+  name: "strava_activity_details",
+  description: "פרטי פעילות אחת בסטראבה כולל הקפות – מתאים לבדיקת אינטרוולים (id מ-strava_recent_activities).",
+  inputSchema: z.object({ id: z.number().int() }),
+  run: async ({ id }) => {
+    if (!stravaConfigured()) return "סטראבה עוד לא מחוברת.";
+    try {
+      return await activityDetails(id);
+    } catch (err) {
+      return `שגיאה בסטראבה: ${err instanceof Error ? err.message : String(err)}`;
+    }
+  },
+});
+
 // ---------- תזכורות ----------
 
 const addReminder = betaZodTool({
@@ -425,6 +456,8 @@ export const tools = [
   calendarListEvents,
   calendarCreateEvent,
   calendarDeleteEvent,
+  stravaRecent,
+  stravaDetails,
   addReminder,
   listReminders,
   cancelReminder,
