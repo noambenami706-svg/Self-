@@ -1,13 +1,13 @@
 import type Anthropic from "@anthropic-ai/sdk";
 import { desc } from "drizzle-orm";
 import { db, schema } from "../db/index.js";
-import { CHAT_MODEL, FALLBACK_BETA, getClaude } from "../llm/claude.js";
+import { CHAT_MODEL, FALLBACK_BETA, PARSER_MODEL, getClaude } from "../llm/claude.js";
 import { SYSTEM_PROMPT } from "./systemPrompt.js";
 import { tools } from "./tools.js";
 
 type Attachment = Anthropic.Beta.BetaImageBlockParam | Anthropic.Beta.BetaRequestDocumentBlock;
 
-const HISTORY_TURNS = 12;
+const HISTORY_TURNS = 6;
 
 function nowInIsrael(): string {
   return new Date().toLocaleString("he-IL", {
@@ -45,8 +45,13 @@ async function saveTurn(user: string, assistant: string) {
 export async function runAgent(
   text: string,
   attachment?: Attachment,
-  opts: { savedAs?: string; effort?: "low" | "medium" } = {},
+  opts: { savedAs?: string; effort?: "low" | "medium"; strong?: boolean } = {},
 ): Promise<string> {
+  // "!" בתחילת ההודעה = להשתמש במודל החזק לשאלה הזו
+  const forceStrong = text.trimStart().startsWith("!");
+  if (forceStrong) text = text.trimStart().slice(1).trim();
+  // קבצים/תמונות, תדריך, או "!" → Sonnet (חזק). כל השאר → Haiku (זול פי ~20).
+  const strong = !!attachment || !!opts.strong || forceStrong;
   const history = await loadHistory();
   const userText = `[עכשיו: ${nowInIsrael()}]\n${text || "(בלי טקסט)"}`;
   const content: Anthropic.Beta.BetaContentBlockParam[] = attachment
@@ -54,10 +59,10 @@ export async function runAgent(
     : [{ type: "text", text: userText }];
 
   const finalMessage = await getClaude().beta.messages.toolRunner({
-    model: CHAT_MODEL,
+    ...(strong
+      ? { model: CHAT_MODEL, betas: [FALLBACK_BETA], fallbacks: "default" as const }
+      : { model: PARSER_MODEL }),
     max_tokens: 4096,
-    betas: [FALLBACK_BETA],
-    fallbacks: "default",
     output_config: { effort: opts.effort ?? "low" },
     cache_control: { type: "ephemeral" },
     system: SYSTEM_PROMPT,

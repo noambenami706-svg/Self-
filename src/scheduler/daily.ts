@@ -70,7 +70,7 @@ export function startDailyScheduler(send: Send): void {
       if (!config.ANTHROPIC_API_KEY) return;
       try {
         console.log("🌅 שולח תדריך בוקר...");
-        await send(await runAgent(BRIEFING_PROMPT, undefined, { savedAs: "[תדריך בוקר אוטומטי]", effort: "medium" }));
+        await send(await runAgent(BRIEFING_PROMPT, undefined, { savedAs: "[תדריך בוקר אוטומטי]", strong: true }));
       } catch (err) {
         console.error("תדריך בוקר נכשל:", err);
       }
@@ -88,5 +88,5 @@ export function startDailyScheduler(send: Send): void {
 
 /** שולח תדריך עכשיו (לבדיקה, או כשנועם מבקש). */
 export async function sendBriefingNow(send: Send): Promise<void> {
-  await send(await runAgent(BRIEFING_PROMPT, undefined, { savedAs: "[תדריך בוקר לפי בקשה]", effort: "medium" }));
+  await send(await runAgent(BRIEFING_PROMPT, undefined, { savedAs: "[תדריך בוקר לפי בקשה]", strong: true }));
 }

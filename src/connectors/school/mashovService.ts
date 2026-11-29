@@ -20,7 +20,7 @@ export function getMashov(): MashovClient {
 }
 
 /** מקצר JSON גדול: במערכים לוקח רק את N הפריטים האחרונים. */
-export function trimForModel(data: unknown, lastN = 60, maxChars = 30_000): string {
+export function trimForModel(data: unknown, lastN = 30, maxChars = 15_000): string {
   const d = Array.isArray(data) ? data.slice(-lastN) : data;
   const s = JSON.stringify(d);
   return s.length > maxChars ? `${s.slice(0, maxChars)}…(קוצר)` : s;

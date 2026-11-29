@@ -75,12 +75,12 @@ const getGroupMessages = betaZodTool({
       .from(schema.groupMessages)
       .where(and(...conds))
       .orderBy(desc(schema.groupMessages.sentAt))
-      .limit(80);
+      .limit(40);
     if (!rows.length) return "אין הודעות שמורות שמתאימות לחיפוש.";
     return rows
       .map((r) => {
         const t = new Date(r.sentAt).toLocaleString("he-IL", { timeZone: "Asia/Jerusalem", dateStyle: "short", timeStyle: "short" });
-        return `[${t}] ${r.groupName ?? ""} | ${r.sender ?? ""}: ${r.text}`;
+        return `[${t}] ${r.groupName ?? ""} | ${r.sender ?? ""}: ${r.text.length > 400 ? `${r.text.slice(0, 400)}…` : r.text}`;
       })
       .join("\n");
   },
