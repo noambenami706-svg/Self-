@@ -1,7 +1,7 @@
 /**
- * קורא לבד את ההודעות החדשות בקבוצות המורשות (כל כמה דקות, במנה אחת),
- * מוצא מה חשוב (תשלום, אירוע, מבחן, ציוד, שינוי שעה, הגשה), ומתריע לנועם.
- * אירועים עם תאריך נכנסים ליומן "בוט", ותשלומים/הגשות מקבלים תזכורת.
+ * קורא לבד את ההודעות החדשות בקבוצות המורשות (כל שעה, במנה אחת),
+ * מוצא מה חשוב (תשלום, אירוע, מבחן, ציוד, שינוי שעה, הגשה), ושולח לנועם הודעה.
+ * לא מוסיף ליומן ולא קובע תזכורות לבד.
  */
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { and, asc, eq, inArray, lt } from "drizzle-orm";
@@ -9,7 +9,6 @@ import { z } from "zod";
 import { config } from "../config.js";
 import { db, schema } from "../db/index.js";
 import { getClaude, PARSER_MODEL } from "../llm/claude.js";
-import { createBotEvent, googleConfigured } from "../connectors/google/calendar.js";
 
 type Send = (text: string) => Promise<void>;
 
@@ -21,7 +20,6 @@ const ItemSchema = z.object({
   time: z.string().nullable().describe("HH:MM או null"),
   due_date: z.string().nullable().describe("YYYY-MM-DD של מועד אחרון לתשלום/הגשה/הזמנה, או null"),
   amount: z.number().nullable().describe("סכום בשקלים או null"),
-  add_to_calendar: z.boolean().describe("true לאירוע/מבחן/פעולה עם תאריך שנועם צריך להגיע אליו"),
   dedupe_key: z.string().describe("מזהה קצר וקבוע לאותו דבר, למשל 'צופים-תשלום-חולצות-2026-12'"),
 });
 const ResultSchema = z.object({ items: z.array(ItemSchema) });
@@ -85,18 +83,8 @@ export async function processGroupMessagesOnce(send: Send): Promise<void> {
     if (exists.length) continue;
 
     const startsAt = it.date ? (it.time ? `${it.date}T${it.time}:00+02:00` : it.date) : null;
-    const extras: string[] = [];
 
-    let calendarEventId: string | null = null;
-    if (it.add_to_calendar && startsAt && googleConfigured()) {
-      try {
-        const r = await createBotEvent({ title: it.summary.slice(0, 80), start: startsAt, description: `מהקבוצה: ${it.group}`, dedupeKey: it.dedupe_key });
-        calendarEventId = r.id;
-        extras.push(r.created ? "נוסף ליומן" : "כבר ביומן");
-      } catch (err) {
-        console.error("הוספה ליומן נכשלה:", err);
-      }
-    }
+    const calendarEventId: string | null = null;
 
     const [row] = await db
       .insert(schema.items)
@@ -114,17 +102,7 @@ export async function processGroupMessagesOnce(send: Send): Promise<void> {
       .returning();
     if (!row) continue;
 
-    // תזכורת: ערב לפני המועד האחרון (או לפני האירוע) ב-20:00
-    const remindDay = it.due_date ?? (it.kind !== "event" ? it.date : null);
-    if (remindDay) {
-      const at = new Date(Date.parse(`${remindDay}T20:00:00+02:00`) - 86_400_000);
-      if (at.getTime() > Date.now()) {
-        await db.insert(schema.reminders).values({ remindAt: at.toISOString(), text: `${EMOJI[it.kind]} ${it.summary}`, itemId: row.id });
-        extras.push("תזכורת ערב לפני");
-      }
-    }
-
-    lines.push(`${EMOJI[it.kind]} *${it.group}:* ${it.summary}${extras.length ? ` _(${extras.join(", ")})_` : ""}`);
+    lines.push(`${EMOJI[it.kind]} *${it.group}:* ${it.summary}`);
   }
 
   if (lines.length) await send(lines.join("\n"));
@@ -132,7 +110,7 @@ export async function processGroupMessagesOnce(send: Send): Promise<void> {
 
 let started = false;
 
-/** בודק הודעות חדשות כל 5 דקות (07:00–23:00). */
+/** בודק הודעות חדשות כל שעה (07:00–23:00). */
 export function startGroupWatch(send: Send): void {
   if (started || !config.ANTHROPIC_API_KEY) return;
   started = true;
@@ -152,6 +130,6 @@ export function startGroupWatch(send: Send): void {
     .set({ parsed: true })
     .where(and(eq(schema.groupMessages.parsed, false), lt(schema.groupMessages.sentAt, dayAgo)))
     .then(() => tick());
-  setInterval(() => void tick(), 5 * 60 * 1000);
-  console.log("📢 קורא את הקבוצות כל 5 דקות ומתריע על דברים חשובים");
+  setInterval(() => void tick(), 60 * 60 * 1000);
+  console.log("📢 קורא את הקבוצות כל שעה ומתריע על דברים חשובים");
 }
