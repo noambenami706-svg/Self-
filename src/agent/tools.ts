@@ -6,6 +6,7 @@ import { allowedGroups } from "../whatsapp/groups.js";
 import { MASHOV_ENDPOINTS } from "../connectors/school/mashov.js";
 import { activityDetails, recentActivities, stravaConfigured } from "../connectors/strava/strava.js";
 import { forecast } from "../connectors/weather/weather.js";
+import { shabbatTimes } from "../connectors/shabbat/shabbat.js";
 import { createBotEvent, deleteBotEvent, googleConfigured, listEvents } from "../connectors/google/calendar.js";
 import { getMashov, mashovConfigured, trimForModel } from "../connectors/school/mashovService.js";
 
@@ -386,6 +387,21 @@ const weather = betaZodTool({
   },
 });
 
+// ---------- זמני שבת ----------
+
+const shabbat = betaZodTool({
+  name: "get_shabbat_times",
+  description: "זמני השבת הקרובה במזכרת בתיה: הדלקת נרות, הבדלה, פרשת השבוע, וחגים באותו שבוע.",
+  inputSchema: z.object({}),
+  run: async () => {
+    try {
+      return await shabbatTimes();
+    } catch (err) {
+      return `שגיאה בזמני שבת: ${err instanceof Error ? err.message : String(err)}`;
+    }
+  },
+});
+
 // ---------- תזכורות ----------
 
 const addReminder = betaZodTool({
@@ -473,6 +489,7 @@ export const tools = [
   calendarCreateEvent,
   calendarDeleteEvent,
   weather,
+  shabbat,
   stravaRecent,
   stravaDetails,
   addReminder,
