@@ -12,6 +12,7 @@ import { googleConfigured } from "./connectors/google/calendar.js";
 import { stravaConfigured } from "./connectors/strava/strava.js";
 import { startMashovWatch } from "./scheduler/mashovWatch.js";
 import { sendBriefingNow, startDailyScheduler } from "./scheduler/daily.js";
+import { startGroupWatch } from "./scheduler/groupWatch.js";
 
 function status(ok: boolean, label: string, hint?: string) {
   console.log(`${ok ? "✅" : "⬜"} ${label}${!ok && hint ? `  ← ${hint}` : ""}`);
@@ -102,6 +103,7 @@ await startWhatsApp({
     const sendToMe = (text: string) => (currentWa ? currentWa.sendToMe(text) : Promise.resolve());
     startMashovWatch(sendToMe);
     startDailyScheduler(sendToMe);
+    startGroupWatch(sendToMe);
     if (wa.botGroupId) console.log(`🤖 קבוצת הבוט נמצאה. כתוב שם כל הודעה.`);
     else console.log(`כתוב בווטסאפ בצ'אט "הודעה לעצמי": ${config.BOT_PREFIX} שלום`);
   },
