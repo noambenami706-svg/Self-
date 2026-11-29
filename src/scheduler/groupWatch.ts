@@ -105,7 +105,7 @@ export async function processGroupMessagesOnce(send: Send): Promise<void> {
     lines.push(`${EMOJI[it.kind]} *${it.group}:* ${it.summary}`);
   }
 
-  if (lines.length) await send(lines.join("\n"));
+  if (lines.length) await send(`📢 *חדש בקבוצות*\n━━━━━━━━━━\n${lines.join("\n")}`);
 }
 
 let started = false;

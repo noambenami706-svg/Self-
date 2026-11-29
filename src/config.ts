@@ -27,6 +27,8 @@ const schema = z.object({
   MASHOV_YEAR: z.preprocess(emptyToUndefined, z.coerce.number().int().optional()),
   MASHOV_USERNAME: optionalString,
   MASHOV_PASSWORD: optionalString,
+  /** הנושא הסודי של ntfy להתראות בטלפון (נוצר אוטומטית). */
+  NTFY_TOPIC: optionalString,
   STRAVA_CLIENT_ID: optionalString,
   STRAVA_CLIENT_SECRET: optionalString,
   SHAHAF_USERNAME: optionalString,

@@ -13,6 +13,7 @@ import { stravaConfigured } from "./connectors/strava/strava.js";
 import { startMashovWatch } from "./scheduler/mashovWatch.js";
 import { sendBriefingNow, startDailyScheduler } from "./scheduler/daily.js";
 import { startGroupWatch } from "./scheduler/groupWatch.js";
+import { ensureNtfyTopic, push } from "./notify/ntfy.js";
 
 function status(ok: boolean, label: string, hint?: string) {
   console.log(`${ok ? "✅" : "⬜"} ${label}${!ok && hint ? `  ← ${hint}` : ""}`);
@@ -100,7 +101,21 @@ await startWhatsApp({
     console.log(`👥 הבוט קורא ${allowedGroups.size} קבוצות. לרשימה: notepad data\\active-groups.txt`);
     if (missing.length) console.log(`⚠️ ${missing.length} שמות קבוצות לא נמצאו (ראה ברשימה)`);
     currentWa = wa;
-    const sendToMe = (text: string) => (currentWa ? currentWa.sendToMe(text) : Promise.resolve());
+    // הודעות יזומות (תדריך, תזכורות, התראות): גם לווטסאפ וגם כהתראה לטלפון
+    const sendToMe = async (text: string) => {
+      await Promise.all([currentWa ? currentWa.sendToMe(text) : Promise.resolve(), push(text)]);
+    };
+    const ntfy = ensureNtfyTopic();
+    if (ntfy.created) {
+      await wa.sendToMe(
+        `🔔 *התראות לטלפון*\n━━━━━━━━━━\n` +
+          `1. מורידים מה-App Store את האפליקציה *ntfy*\n` +
+          `2. לוחצים *+* ומקלידים את הנושא:\n\n${ntfy.topic}\n\n` +
+          `3. לוחצים *Subscribe* ומאשרים התראות\n━━━━━━━━━━\n` +
+          `🤫 לא לשתף את הנושא – מי שיודע אותו רואה את ההתראות`,
+      );
+      await push("🔔 ההתראות עובדות!\nמעכשיו תדריך הבוקר, תזכורות והתראות מהקבוצות יגיעו גם לכאן.");
+    }
     startMashovWatch(sendToMe);
     startDailyScheduler(sendToMe);
     startGroupWatch(sendToMe);
