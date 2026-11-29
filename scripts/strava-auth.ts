@@ -8,11 +8,19 @@ import { exchangeToken } from "../src/connectors/strava/strava.js";
 import { setEnvValues } from "./env-file.js";
 import { ask, askHidden, clearScreen } from "./prompt.js";
 
-const clientId = await ask("\nהדבק את ה-Client ID (מספר) ולחץ Enter:\n> ");
-const clientSecret = await askHidden("\nהדבק את ה-Client Secret (יוסתר בכוכביות) ולחץ Enter:\n> ");
+const clientId = (await ask("\nהקלד את ה-Client ID (מספר, למשל 301897) ולחץ Enter:\n> ")).replace(/\s/g, "");
+if (!/^\d+$/.test(clientId)) {
+  console.log(`❌ ה-Client ID צריך להיות רק ספרות (קיבלתי ${clientId.length} תווים שהם לא רק ספרות). נסה שוב: npm run strava-auth`);
+  process.exit(1);
+}
+const clientSecret = (await askHidden("\nהדבק את ה-Client Secret (קליק ימני, יוסתר בכוכביות) ולחץ Enter:\n> ")).replace(/\s/g, "");
 clearScreen();
-if (!/^\d+$/.test(clientId) || clientSecret.length < 20) {
-  console.log("❌ משהו לא נראה נכון. Client ID הוא מספר, ו-Client Secret הוא רצף ארוך של אותיות ומספרים. נסה שוב.");
+if (!/^[0-9a-f]{30,}$/i.test(clientSecret)) {
+  console.log(
+    clientSecret.length === 0
+      ? "❌ ה-Client Secret לא הודבק (קיבלתי 0 תווים). באתר: Show ← מסמנים ← Ctrl+C, ובחלון: קליק ימני. נסה שוב: npm run strava-auth"
+      : `❌ ה-Client Secret לא נראה נכון (קיבלתי ${clientSecret.length} תווים, צריך בערך 40 אותיות ומספרים). נסה שוב: npm run strava-auth`,
+  );
   process.exit(1);
 }
 
