@@ -469,6 +469,11 @@ const portfolioValue = betaZodTool({
         );
       }
     }
+    if (portfolios.length > 1) {
+      const v = portfolios.reduce((x, p) => x + p.valueIls, 0);
+      const d = portfolios.reduce((x, p) => x + p.dayIls, 0);
+      out.unshift(`סה"כ כל התיקים: שווי ₪${n(v)} | היום ₪${n(d)}`);
+    }
     return out.join("\n");
   },
 });
