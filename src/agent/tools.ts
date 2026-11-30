@@ -8,6 +8,8 @@ import { activityDetails, recentActivities, stravaConfigured } from "../connecto
 import { forecast } from "../connectors/weather/weather.js";
 import { shabbatTimes } from "../connectors/shabbat/shabbat.js";
 import { computePortfolios } from "../connectors/market/portfolio.js";
+import { arrivalsText } from "../connectors/bus/bus.js";
+import { config } from "../config.js";
 import { createBotEvent, deleteBotEvent, googleConfigured, listEvents } from "../connectors/google/calendar.js";
 import { getMashov, mashovConfigured, trimForModel } from "../connectors/school/mashovService.js";
 
@@ -478,6 +480,32 @@ const portfolioValue = betaZodTool({
   },
 });
 
+// ---------- אוטובוסים ----------
+
+const busArrivals = betaZodTool({
+  name: "bus_arrivals",
+  description:
+    "אוטובוסים שמגיעים לתחנה בזמן אמת (בערך שעה קדימה). ברירת מחדל: התחנה של נועם, רק קווים לרחובות. " +
+    "אפשר לבקש תחנה אחרת לפי קוד תחנה, עיר יעד אחרת, או קווים מסוימים.",
+  inputSchema: z.object({
+    stop_code: z.string().optional(),
+    to_city: z.string().optional().describe("עיר יעד לסינון; 'הכל' = בלי סינון"),
+    lines: z.array(z.string()).optional(),
+  }),
+  run: async ({ stop_code, to_city, lines }) => {
+    const stop = stop_code ?? config.BUS_STOP_CODE;
+    if (!stop) return "אין קוד תחנה שמור. צריך להוסיף BUS_STOP_CODE בקובץ .env (או לתת קוד תחנה).";
+    try {
+      return await arrivalsText(stop, {
+        toCity: to_city === "הכל" ? undefined : (to_city ?? config.BUS_TO_CITY),
+        lines: lines?.length ? lines : stop_code ? undefined : config.BUS_LINES,
+      });
+    } catch (err) {
+      return `שגיאה בזמני אוטובוסים: ${err instanceof Error ? err.message : String(err)}`;
+    }
+  },
+});
+
 // ---------- תזכורות ----------
 
 const addReminder = betaZodTool({
@@ -566,6 +594,7 @@ export const tools = [
   calendarDeleteEvent,
   weather,
   shabbat,
+  busArrivals,
   portfolioSetHoldings,
   portfolioValue,
   stravaRecent,

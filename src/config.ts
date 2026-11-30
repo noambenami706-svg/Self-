@@ -37,6 +37,15 @@ const schema = z.object({
   MASHOV_YEAR: z.preprocess(emptyToUndefined, z.coerce.number().int().optional()),
   MASHOV_USERNAME: optionalString,
   MASHOV_PASSWORD: optionalString,
+  /** קוד התחנה שלך (5 ספרות, מופיע בשלט התחנה ובמוביט). */
+  BUS_STOP_CODE: optionalString,
+  /** לאן נוסעים בדרך כלל (עיר יעד לסינון), למשל רחובות. */
+  BUS_TO_CITY: z.string().default("רחובות"),
+  /** קווים ספציפיים (מופרדים בפסיק). ריק = כל הקווים לעיר היעד. */
+  BUS_LINES: z
+    .string()
+    .default("")
+    .transform((s) => s.split(",").map((x) => x.trim()).filter(Boolean)),
   /** הנושא הסודי של ntfy להתראות בטלפון (נוצר אוטומטית). */
   NTFY_TOPIC: optionalString,
   STRAVA_CLIENT_ID: optionalString,
