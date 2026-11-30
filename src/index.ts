@@ -1,8 +1,11 @@
+import { spawn } from "node:child_process";
+import { existsSync, unlinkSync, writeFileSync } from "node:fs";
+import path from "node:path";
 import Anthropic from "@anthropic-ai/sdk";
 import { count } from "drizzle-orm";
 import { runAgent } from "./agent/agent.js";
 import { config } from "./config.js";
-import { DB_PATH, db, migrateDb, schema } from "./db/index.js";
+import { DATA_DIR, DB_PATH, db, migrateDb, schema } from "./db/index.js";
 import { startWhatsApp, type WhatsApp } from "./whatsapp/client.js";
 import { classify } from "./whatsapp/filter.js";
 import { allowedGroups, resolveAllowedGroups } from "./whatsapp/groups.js";
@@ -44,6 +47,8 @@ function friendlyError(err: unknown): string {
 /** החיבור הפעיל לווטסאפ (מתעדכן אחרי התחברות מחדש), להודעות יזומות. */
 let currentWa: WhatsApp | undefined;
 
+const UPDATE_FLAG = path.join(DATA_DIR, "updating.flag");
+
 const startedAt = Math.floor(Date.now() / 1000) - 60;
 
 await startWhatsApp({
@@ -80,6 +85,18 @@ await startWhatsApp({
         if (/^(תדריך|תדריך בוקר)$/.test(incoming.text.trim())) {
           await wa.sock.sendPresenceUpdate("composing", incoming.chatJid);
           await sendBriefingNow((t) => wa.sendTo(incoming.chatJid, t));
+          return;
+        }
+        // "עדכון" – הבוט מוריד את הגרסה החדשה ומפעיל את עצמו מחדש (רק ב-Windows עם ריצה ברקע)
+        if (/^עדכון$/.test(incoming.text.trim())) {
+          if (process.platform !== "win32") {
+            await wa.sendTo(incoming.chatJid, "❌ עדכון מרחוק עובד רק במחשב Windows.");
+            return;
+          }
+          writeFileSync(UPDATE_FLAG, new Date().toISOString());
+          await wa.sendTo(incoming.chatJid, "🔄 מתעדכן... אחזור בעוד דקה-שתיים. אם לא חזרתי, צריך להריץ במחשב: npm run update");
+          // מריצים בתהליך נפרד, כי העדכון עוצר את הבוט עצמו
+          spawn("cmd", ["/c", "npm run update >> data\\update.log 2>&1"], { cwd: process.cwd(), detached: true, stdio: "ignore", windowsHide: true }).unref();
           return;
         }
         if (/^סיכום( שבועי)?$/.test(incoming.text.trim())) {
@@ -120,6 +137,10 @@ await startWhatsApp({
           `🤫 לא לשתף את הנושא – מי שיודע אותו רואה את ההתראות`,
       );
       await push("🔔 ההתראות עובדות!\nמעכשיו תדריך הבוקר, תזכורות והתראות מהקבוצות יגיעו גם לכאן.");
+    }
+    if (existsSync(UPDATE_FLAG)) {
+      unlinkSync(UPDATE_FLAG);
+      await wa.sendToMe("✅ התעדכנתי וחזרתי לפעול.");
     }
     startMashovWatch(sendToMe);
     startDailyScheduler(sendToMe);
