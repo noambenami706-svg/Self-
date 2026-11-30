@@ -38,7 +38,7 @@ const schema = z.object({
   MASHOV_USERNAME: optionalString,
   MASHOV_PASSWORD: optionalString,
   /** קוד התחנה שלך (5 ספרות, מופיע בשלט התחנה ובמוביט). */
-  BUS_STOP_CODE: optionalString,
+  BUS_STOP_CODE: z.preprocess(emptyToUndefined, z.string().default("33946")),
   /** לאן נוסעים בדרך כלל (עיר יעד לסינון), למשל רחובות. */
   BUS_TO_CITY: z.string().default("רחובות"),
   /** קווים ספציפיים (מופרדים בפסיק). ריק = כל הקווים לעיר היעד. */
