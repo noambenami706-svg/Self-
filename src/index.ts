@@ -1,5 +1,5 @@
 import { spawn } from "node:child_process";
-import { existsSync, unlinkSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import Anthropic from "@anthropic-ai/sdk";
 import { count } from "drizzle-orm";
@@ -21,6 +21,34 @@ import { ensureNtfyTopic, push } from "./notify/ntfy.js";
 function status(ok: boolean, label: string, hint?: string) {
   console.log(`${ok ? "✅" : "⬜"} ${label}${!ok && hint ? `  ← ${hint}` : ""}`);
 }
+
+// מונע הרצה כפולה: שני בוטים עם אותו חשבון ווטסאפ "גונבים" את החיבור אחד מהשני
+const PID_FILE = path.join(DATA_DIR, "bot.pid");
+if (existsSync(PID_FILE)) {
+  const other = Number(readFileSync(PID_FILE, "utf8"));
+  let alive = false;
+  try {
+    if (other && other !== process.pid) {
+      process.kill(other, 0);
+      alive = true;
+    }
+  } catch {
+    alive = false;
+  }
+  if (alive) {
+    console.log("⚠️ הבוט כבר רץ (כנראה ברקע). אין צורך להפעיל אותו שוב. לבדיקה: npm run bot-status");
+    process.exit(0);
+  }
+}
+writeFileSync(PID_FILE, String(process.pid));
+process.on("exit", () => {
+  try {
+    if (readFileSync(PID_FILE, "utf8") === String(process.pid)) unlinkSync(PID_FILE);
+  } catch {
+    /* כבר נמחק */
+  }
+});
+for (const sig of ["SIGINT", "SIGTERM"] as const) process.on(sig, () => process.exit(0));
 
 console.log("🤖 הסוכן האישי\n");
 

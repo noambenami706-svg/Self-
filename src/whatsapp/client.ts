@@ -42,6 +42,8 @@ export interface WhatsApp {
   sentByBot: Set<string>;
 }
 
+let reconnectAttempts = 0;
+
 /** מתחבר לווטסאפ. בפעם הראשונה מציג QR לסריקה; אחר כך נכנס לבד. */
 export async function startWhatsApp(handlers: WhatsAppHandlers): Promise<void> {
   const { state, saveCreds } = await useMultiFileAuthState(SESSION_DIR);
@@ -82,17 +84,35 @@ export async function startWhatsApp(handlers: WhatsAppHandlers): Promise<void> {
       wa.selfJids.clear();
       if (sock.user?.id) wa.selfJids.add(jidNormalizedUser(sock.user.id));
       if (sock.user?.lid) wa.selfJids.add(jidNormalizedUser(sock.user.lid));
+      reconnectAttempts = 0;
       console.log("✅ ווטסאפ מחובר");
       await handlers.onReady?.(wa);
     }
     if (connection === "close") {
-      const code = (lastDisconnect?.error as { output?: { statusCode?: number } } | undefined)?.output?.statusCode;
-      if (code === DisconnectReason.loggedOut) {
-        console.log("❌ התנתקת מווטסאפ. מחק את התיקייה data\\wa-session והפעל שוב כדי לסרוק QR חדש.");
+      const err = lastDisconnect?.error as { message?: string; output?: { statusCode?: number } } | undefined;
+      const code = err?.output?.statusCode;
+      const stamp = new Date().toLocaleString("he-IL", { timeZone: "Asia/Jerusalem" });
+      console.log(`[${stamp}] החיבור לווטסאפ נסגר – קוד ${code ?? "?"} (${err?.message ?? ""})`);
+
+      if (code === DisconnectReason.loggedOut || code === DisconnectReason.forbidden) {
+        console.log("❌ התנתקת מווטסאפ. מחק את התיקייה data\\wa-session והרץ npm run list-groups כדי לסרוק QR חדש.");
         process.exit(1);
       }
-      console.log("🔄 החיבור לווטסאפ נפל, מתחבר מחדש...");
-      setTimeout(() => void startWhatsApp(handlers), 3000);
+
+      let delay: number;
+      if (code === DisconnectReason.connectionReplaced) {
+        // חיבור אחר עם אותו חשבון החליף את זה – בדרך כלל הבוט רץ פעמיים
+        console.log("⚠️ חיבור אחר של הבוט החליף את זה. כנראה הבוט רץ פעמיים (למשל גם npm start וגם ברקע). מחכה 5 דקות.");
+        delay = 5 * 60_000;
+      } else if (code === DisconnectReason.restartRequired) {
+        delay = 1_000; // רגיל אחרי סריקת QR / עדכון
+      } else {
+        // המתנה הולכת וגדלה: 3ש', 6ש', 12ש'... עד 5 דקות
+        delay = Math.min(3_000 * 2 ** reconnectAttempts, 5 * 60_000);
+        reconnectAttempts++;
+      }
+      console.log(`🔄 מתחבר מחדש בעוד ${Math.round(delay / 1000)} שניות...`);
+      setTimeout(() => void startWhatsApp(handlers), delay);
     }
   });
 
