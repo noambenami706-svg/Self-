@@ -4,6 +4,7 @@ import makeWASocket, {
   type WAMessage,
   type WASocket,
   fetchLatestBaileysVersion,
+  fetchLatestWaWebVersion,
   jidNormalizedUser,
   normalizeMessageContent,
   useMultiFileAuthState,
@@ -47,7 +48,11 @@ let reconnectAttempts = 0;
 /** מתחבר לווטסאפ. בפעם הראשונה מציג QR לסריקה; אחר כך נכנס לבד. */
 export async function startWhatsApp(handlers: WhatsAppHandlers): Promise<void> {
   const { state, saveCreds } = await useMultiFileAuthState(SESSION_DIR);
-  const { version } = await fetchLatestBaileysVersion();
+  // הגרסה שהספרייה מכירה מתיישנת, ואז ווטסאפ דוחה את החיבור (קוד 405).
+  // לוקחים את הגרסה העדכנית ישירות מ-WhatsApp Web, ואם זה נכשל – את של הספרייה.
+  const version = await fetchLatestWaWebVersion({})
+    .then((v) => v.version)
+    .catch(async () => (await fetchLatestBaileysVersion()).version);
 
   const sock = makeWASocket({
     version,
