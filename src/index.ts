@@ -1,4 +1,3 @@
-import { spawn } from "node:child_process";
 import { existsSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import Anthropic from "@anthropic-ai/sdk";
@@ -17,6 +16,7 @@ import { startMashovWatch } from "./scheduler/mashovWatch.js";
 import { sendBriefingNow, sendWeeklyNow, startDailyScheduler } from "./scheduler/daily.js";
 import { startGroupWatch } from "./scheduler/groupWatch.js";
 import { ensureNtfyTopic, push } from "./notify/ntfy.js";
+import { UPDATE_FLAG, startAutoUpdate, triggerSelfUpdate } from "./scheduler/autoUpdate.js";
 
 function status(ok: boolean, label: string, hint?: string) {
   console.log(`${ok ? "✅" : "⬜"} ${label}${!ok && hint ? `  ← ${hint}` : ""}`);
@@ -75,9 +75,12 @@ function friendlyError(err: unknown): string {
 /** החיבור הפעיל לווטסאפ (מתעדכן אחרי התחברות מחדש), להודעות יזומות. */
 let currentWa: WhatsApp | undefined;
 
-const UPDATE_FLAG = path.join(DATA_DIR, "updating.flag");
-
 const startedAt = Math.floor(Date.now() / 1000) - 60;
+
+// עדכון אוטומטי – מתחיל מיד, גם אם ווטסאפ עוד לא התחבר (בדיוק כשצריך תיקון)
+startAutoUpdate(async (text) => {
+  await Promise.allSettled([currentWa ? currentWa.sendToMe(text) : Promise.resolve(), push(text)]);
+});
 
 await startWhatsApp({
   async onMessage(msg, wa) {
@@ -121,10 +124,8 @@ await startWhatsApp({
             await wa.sendTo(incoming.chatJid, "❌ עדכון מרחוק עובד רק במחשב Windows.");
             return;
           }
-          writeFileSync(UPDATE_FLAG, new Date().toISOString());
           await wa.sendTo(incoming.chatJid, "🔄 מתעדכן... אחזור בעוד דקה-שתיים. אם לא חזרתי, צריך להריץ במחשב: npm run update");
-          // מריצים בתהליך נפרד, כי העדכון עוצר את הבוט עצמו
-          spawn("cmd", ["/c", "npm run update >> data\\update.log 2>&1"], { cwd: process.cwd(), detached: true, stdio: "ignore", windowsHide: true }).unref();
+          triggerSelfUpdate();
           return;
         }
         if (/^סיכום( שבועי)?$/.test(incoming.text.trim())) {
@@ -153,7 +154,8 @@ await startWhatsApp({
     currentWa = wa;
     // הודעות יזומות (תדריך, תזכורות, התראות): גם לווטסאפ וגם כהתראה לטלפון
     const sendToMe = async (text: string) => {
-      await Promise.all([currentWa ? currentWa.sendToMe(text) : Promise.resolve(), push(text)]);
+      // גם אם ווטסאפ לא זמין – ההתראה לטלפון עדיין נשלחת
+      await Promise.allSettled([currentWa ? currentWa.sendToMe(text) : Promise.resolve(), push(text)]);
     };
     const ntfy = ensureNtfyTopic();
     if (ntfy.created) {

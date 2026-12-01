@@ -45,6 +45,11 @@ export interface WhatsApp {
 
 let reconnectAttempts = 0;
 
+/** כמה ניסיונות התחברות נכשלו ברצף (0 = מחובר). */
+export function getReconnectAttempts(): number {
+  return reconnectAttempts;
+}
+
 /** מתחבר לווטסאפ. בפעם הראשונה מציג QR לסריקה; אחר כך נכנס לבד. */
 export async function startWhatsApp(handlers: WhatsAppHandlers): Promise<void> {
   const { state, saveCreds } = await useMultiFileAuthState(SESSION_DIR);
