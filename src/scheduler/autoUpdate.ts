@@ -14,7 +14,7 @@ const run = promisify(execFile);
 export const UPDATE_FLAG = path.join(DATA_DIR, "updating.flag");
 
 /** שעות הבדיקה הקבועות (שעון ישראל). */
-const CHECK_TIMES = ["04:30", "13:30", "19:30"];
+const CHECK_TIMES = ["10:00", "12:00", "15:00"];
 
 let updating = false;
 
