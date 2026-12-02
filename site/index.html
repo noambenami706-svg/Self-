@@ -70,6 +70,17 @@
   .chev { width: 8px; height: 13px; color: rgba(60, 60, 67, .3); flex: none; transform: scaleX(-1); }
   @media (prefers-color-scheme: dark) { .chev { color: rgba(235, 235, 245, .3); } .circle { border-color: rgba(235, 235, 245, .35); } }
 
+  /* Files-app folder grid */
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px 12px; margin: 6px 0 30px; }
+  @media (min-width: 560px) { .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .folder { background: none; border: 0; padding: 0; color: inherit; font: inherit; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; }
+  .folder:active .ficon { transform: scale(.94); opacity: .8; }
+  .ficon { position: relative; width: 92px; max-width: 100%; aspect-ratio: 100 / 80; transition: transform .15s; }
+  .ficon svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, .12)); }
+  .ficon .emo { position: absolute; inset: 38% 0 0; display: grid; place-items: center; font-size: 26px; filter: saturate(.9); }
+  .fname { font-size: 15px; font-weight: 500; text-align: center; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .fcount { font-size: 12px; color: var(--secondary); margin-top: -4px; }
+
   /* items (Reminders style) */
   .item { align-items: flex-start; cursor: default; padding-block: 11px; }
   .item + .item::before { inset-inline-start: 50px; }
@@ -119,6 +130,16 @@
   };
   const chev = '<svg class="chev" viewBox="0 0 8 13" fill="none"><path d="M1.5 1.5L6.5 6.5 1.5 11.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const openCount = (f) => f.items.filter((i) => !i.done).length;
+  // תיקייה בסגנון אפליקציית "קבצים" של אפל
+  const FOLDER_SVG = `<svg viewBox="0 0 100 80" aria-hidden="true">
+    <defs>
+      <linearGradient id="fb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fb0f6"/><stop offset="1" stop-color="#3d96ec"/></linearGradient>
+      <linearGradient id="ff" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fcdfc"/><stop offset="1" stop-color="#62b4f7"/></linearGradient>
+    </defs>
+    <path d="M94 8H58.5c-1.8 0-3.4-.8-4.6-2.1L50 1.6C49 .6 47.7 0 46.3 0H8C3.6 0 0 3.6 0 8v64c0 4.4 3.6 8 8 8h84c4.4 0 8-3.6 8-8V14c0-3.3-2.7-6-6-6z" fill="url(#fb)"/>
+    <rect x="0" y="16" width="100" height="64" rx="8" fill="url(#ff)"/>
+    <rect x="0" y="16" width="100" height="1.4" fill="#ffffff" opacity=".55"/>
+  </svg>`;
 
   function empty(icon, title, text) {
     $("app").innerHTML = `<div class="view"><h1>רעיונות</h1><div class="empty"><span class="big">${icon}</span><b>${title}</b>${text}</div></div>`;
@@ -137,8 +158,8 @@
       const hits = data.folders.flatMap((f) => f.items.filter((i) => i.text.toLowerCase().includes(q)).map((i) => ({ ...i, folder: `${f.emoji} ${f.name}` })));
       body = hits.length ? `<div class="group">${itemRows(hits, true)}</div>` : `<div class="empty"><b>אין תוצאות</b>לא נמצא "${esc(query)}"</div>`;
     } else {
-      body = `<div class="section">תיקיות</div><div class="group">${data.folders
-        .map((f, n) => `<button class="row" data-f="${esc(f.name)}"><span class="icon" style="background:${COLORS[n % COLORS.length]}26">${f.emoji}</span><span class="name">${esc(f.name)}</span><span class="count">${openCount(f)}</span>${chev}</button>`)
+      body = `<div class="grid">${data.folders
+        .map((f) => `<button class="folder" data-f="${esc(f.name)}"><span class="ficon">${FOLDER_SVG}<span class="emo">${f.emoji}</span></span><span class="fname">${esc(f.name)}</span><span class="fcount">${openCount(f) === 0 ? "ריקה" : openCount(f) === 1 ? "פריט אחד" : `${openCount(f)} פריטים`}</span></button>`)
         .join("")}</div>`;
     }
     $("app").innerHTML = `<div class="view"><h1>רעיונות</h1><p class="caption">${total} רעיונות · עודכן ${updated}</p>
@@ -180,7 +201,7 @@
   }
 
   $("app").addEventListener("click", (e) => {
-    const row = e.target.closest("button.row");
+    const row = e.target.closest("button.folder, button.row");
     if (!row) return;
     folder = row.dataset.f;
     history.pushState({ folder }, "", location.href);
