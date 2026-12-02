@@ -6,7 +6,7 @@ import { createCipheriv, randomBytes } from "node:crypto";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { asc } from "drizzle-orm";
+import { asc, eq } from "drizzle-orm";
 import { config } from "../config.js";
 import { db, schema } from "../db/index.js";
 
@@ -85,7 +85,7 @@ export async function snapshot() {
     updatedAt: new Date().toISOString(),
     folders: folders.map((f) => ({
       name: f.name,
-      emoji: f.emoji,
+      emoji: f.name === "עופרי" ? "❤️" : f.emoji,
       items: items
         .filter((i) => i.folder === f.name)
         .reverse()
@@ -118,7 +118,7 @@ export async function publishViewer(): Promise<void> {
 }
 
 const DEFAULT_FOLDERS = [
-  { name: "עופרי", emoji: "💛", sort: 1 },
+  { name: "עופרי", emoji: "❤️", sort: 1 },
   { name: "רעיונות", emoji: "💡", sort: 2 },
   { name: "בית ספר", emoji: "📚", sort: 3 },
   { name: "צופים", emoji: "⚜️", sort: 4 },
@@ -127,6 +127,7 @@ const DEFAULT_FOLDERS = [
 /** בהפעלה הראשונה – יוצר את ארבע התיקיות. */
 export async function ensureDefaultFolders(): Promise<void> {
   const existing = await db.select().from(schema.ideaFolders);
-  if (existing.length) return;
-  await db.insert(schema.ideaFolders).values(DEFAULT_FOLDERS).onConflictDoNothing();
+  if (!existing.length) await db.insert(schema.ideaFolders).values(DEFAULT_FOLDERS).onConflictDoNothing();
+  // עופרי – תמיד לב אדום
+  await db.update(schema.ideaFolders).set({ emoji: "❤️" }).where(eq(schema.ideaFolders.name, "עופרי"));
 }

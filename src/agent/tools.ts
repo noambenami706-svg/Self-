@@ -514,7 +514,7 @@ const busArrivals = betaZodTool({
 // ---------- רעיונות ----------
 
 async function ensureFolder(name: string, emoji?: string) {
-  await db.insert(schema.ideaFolders).values({ name, emoji: emoji ?? "📁", sort: 100 }).onConflictDoNothing();
+  await db.insert(schema.ideaFolders).values({ name, emoji: name === "עופרי" ? "❤️" : (emoji ?? "📁"), sort: 100 }).onConflictDoNothing();
 }
 
 const ideaAdd = betaZodTool({
