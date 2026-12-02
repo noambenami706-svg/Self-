@@ -167,3 +167,12 @@ export const holdings = sqliteTable("holdings", {
   lastPriceAt: text("last_price_at"),
   lastPriceSource: text("last_price_source"), // market / screenshot
 });
+
+/** רעיונות, מסודרים בתיקיות (למשל "לעופרי", "רעיונות"). */
+export const ideas = sqliteTable("ideas", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  folder: text("folder").notNull(),
+  text: text("text").notNull(),
+  done: integer("done", { mode: "boolean" }).notNull().default(false),
+  createdAt: createdAt(),
+});

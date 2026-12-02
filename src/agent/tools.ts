@@ -9,6 +9,7 @@ import { forecast } from "../connectors/weather/weather.js";
 import { shabbatTimes } from "../connectors/shabbat/shabbat.js";
 import { computePortfolios } from "../connectors/market/portfolio.js";
 import { arrivalsText } from "../connectors/bus/bus.js";
+import { ideasSiteUrl } from "../web/ideasSite.js";
 import { config } from "../config.js";
 import { createBotEvent, deleteBotEvent, googleConfigured, listEvents } from "../connectors/google/calendar.js";
 import { getMashov, mashovConfigured, trimForModel } from "../connectors/school/mashovService.js";
@@ -510,6 +511,61 @@ const busArrivals = betaZodTool({
   },
 });
 
+// ---------- רעיונות ----------
+
+const ideaAdd = betaZodTool({
+  name: "idea_add",
+  description:
+    "שומר רעיון בתיקייה. השתמש בתיקייה קיימת אם מתאים (בדוק ב-idea_list), אחרת צור חדשה עם שם קצר. " +
+    'דוגמאות לתיקיות: "לעופרי" (דברים לחברה שלו – מתנות, דייטים), "רעיונות", "צופים", "אימונים".',
+  inputSchema: z.object({ folder: z.string().min(1), text: z.string().min(1) }),
+  run: async ({ folder, text }) => {
+    const [row] = await db.insert(schema.ideas).values({ folder: folder.trim(), text: text.trim() }).returning();
+    return `נשמר #${row!.id} בתיקייה "${folder}".`;
+  },
+});
+
+const ideaList = betaZodTool({
+  name: "idea_list",
+  description: "מחזיר את הרעיונות (תיקייה אחת או הכל), כולל מספרים, ואת כתובת אתר הרעיונות.",
+  inputSchema: z.object({ folder: z.string().optional() }),
+  run: async ({ folder }) => {
+    const rows = await db
+      .select()
+      .from(schema.ideas)
+      .where(folder ? eq(schema.ideas.folder, folder) : undefined)
+      .orderBy(asc(schema.ideas.folder), asc(schema.ideas.id));
+    const list = rows.length
+      ? rows.map((r) => `#${r.id} [${r.folder}] ${r.done ? "(בוצע) " : ""}${r.text}`).join("\n")
+      : "אין רעיונות שמורים.";
+    return `${list}\n\nאתר הרעיונות (רק מהווייפיי בבית): ${ideasSiteUrl()}`;
+  },
+});
+
+const ideaUpdate = betaZodTool({
+  name: "idea_update",
+  description: "מעדכן רעיון לפי מספר: להעביר תיקייה, לשנות טקסט, לסמן שבוצע, או למחוק.",
+  inputSchema: z.object({
+    id: z.number().int(),
+    folder: z.string().optional(),
+    text: z.string().optional(),
+    done: z.boolean().optional(),
+    delete: z.boolean().optional(),
+  }),
+  run: async ({ id, folder, text, done, delete: del }) => {
+    if (del) {
+      const r = await db.delete(schema.ideas).where(eq(schema.ideas.id, id));
+      return r.rowsAffected ? `נמחק #${id}.` : `לא נמצא #${id}.`;
+    }
+    const set: Partial<typeof schema.ideas.$inferInsert> = {};
+    if (folder) set.folder = folder;
+    if (text) set.text = text;
+    if (done !== undefined) set.done = done;
+    const r = await db.update(schema.ideas).set(set).where(eq(schema.ideas.id, id));
+    return r.rowsAffected ? `עודכן #${id}.` : `לא נמצא #${id}.`;
+  },
+});
+
 // ---------- תזכורות ----------
 
 const addReminder = betaZodTool({
@@ -599,6 +655,9 @@ export const tools = [
   weather,
   shabbat,
   busArrivals,
+  ideaAdd,
+  ideaList,
+  ideaUpdate,
   portfolioSetHoldings,
   portfolioValue,
   stravaRecent,
