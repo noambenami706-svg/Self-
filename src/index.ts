@@ -18,6 +18,7 @@ import { startGroupWatch } from "./scheduler/groupWatch.js";
 import { ensureNtfyTopic, push } from "./notify/ntfy.js";
 import { UPDATE_FLAG, startAutoUpdate, triggerSelfUpdate } from "./scheduler/autoUpdate.js";
 import { ensureDefaultFolders, publishViewer, schedulePublish, siteConfigured } from "./site/publish.js";
+import { setupSite } from "./site/setup.js";
 
 function status(ok: boolean, label: string, hint?: string) {
   console.log(`${ok ? "✅" : "⬜"} ${label}${!ok && hint ? `  ← ${hint}` : ""}`);
@@ -115,7 +116,7 @@ await startWhatsApp({
     }
 
     if (incoming.kind === "command") {
-      console.log(`💬 ${incoming.text}`);
+      console.log(`💬 ${incoming.text.replace(/(github_pat_|ghp_)\S+/g, "[טוקן מוסתר]")}`);
       if (!config.ANTHROPIC_API_KEY) {
         await wa.sendTo(incoming.chatJid, "✅ הבוט מחובר ושומע אותך. Claude יחובר אחרי שיתווסף מפתח API.");
         return;
@@ -135,6 +136,22 @@ await startWhatsApp({
           }
           await wa.sendTo(incoming.chatJid, "🔄 מתעדכן... אחזור בעוד דקה-שתיים. אם לא חזרתי, צריך להריץ במחשב: npm run update");
           triggerSelfUpdate();
+          return;
+        }
+        // "הגדרת אתר <טוקן>" – מקים את אתר הרעיונות מהטלפון. ההודעה עם הטוקן נמחקת מיד.
+        const siteCmd = incoming.text.trim().match(/^הגדרת אתר\s+(\S+)(?:\s+(\S+))?$/);
+        if (siteCmd) {
+          await wa.sock.sendMessage(incoming.chatJid, { delete: incoming.msg.key }).catch(() => {});
+          await wa.sendTo(incoming.chatJid, "⏳ מקים את אתר הרעיונות... (מחקתי את ההודעה עם הטוקן)");
+          try {
+            const url = await setupSite(siteCmd[1]!, siteCmd[2] ?? "ideas");
+            await wa.sendTo(incoming.chatJid, `✅ *אתר הרעיונות מוכן!*\n━━━━━━━━━━\nבפעם הראשונה לוקח לגיטהאב עד 2 דקות.\nשמור את הקישור (או הוסף למסך הבית):\n${url}`);
+          } catch (err) {
+            await wa.sendTo(
+              incoming.chatJid,
+              `❌ לא הצלחתי: ${err instanceof Error ? err.message : String(err)}\nבדוק שהריפו ideas ציבורי ושלטוקן יש Contents + Pages (Read and write).`,
+            );
+          }
           return;
         }
         if (/^סיכום( שבועי)?$/.test(incoming.text.trim())) {
