@@ -167,3 +167,20 @@ export const holdings = sqliteTable("holdings", {
   lastPriceAt: text("last_price_at"),
   lastPriceSource: text("last_price_source"), // market / screenshot
 });
+
+/** תיקיות לרעיונות (עופרי, רעיונות, בית ספר, צופים...). */
+export const ideaFolders = sqliteTable("idea_folders", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  name: text("name").notNull().unique(),
+  emoji: text("emoji").notNull().default("📁"),
+  sort: integer("sort").notNull().default(0),
+});
+
+/** רעיונות ודברים לזכור, כל אחד בתיקייה. */
+export const ideas = sqliteTable("ideas", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  folder: text("folder").notNull(),
+  text: text("text").notNull(),
+  done: integer("done", { mode: "boolean" }).notNull().default(false),
+  createdAt: createdAt(),
+});

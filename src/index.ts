@@ -17,6 +17,7 @@ import { sendBriefingNow, sendWeeklyNow, startDailyScheduler } from "./scheduler
 import { startGroupWatch } from "./scheduler/groupWatch.js";
 import { ensureNtfyTopic, push } from "./notify/ntfy.js";
 import { UPDATE_FLAG, startAutoUpdate, triggerSelfUpdate } from "./scheduler/autoUpdate.js";
+import { ensureDefaultFolders, publishViewer, schedulePublish, siteConfigured } from "./site/publish.js";
 
 function status(ok: boolean, label: string, hint?: string) {
   console.log(`${ok ? "✅" : "⬜"} ${label}${!ok && hint ? `  ← ${hint}` : ""}`);
@@ -76,6 +77,14 @@ function friendlyError(err: unknown): string {
 let currentWa: WhatsApp | undefined;
 
 const startedAt = Math.floor(Date.now() / 1000) - 60;
+
+// אתר הרעיונות: תיקיות ברירת מחדל, ועדכון העמוד והנתונים בהפעלה (אחרי עדכון עיצוב למשל)
+await ensureDefaultFolders();
+if (siteConfigured()) {
+  void publishViewer()
+    .then(() => schedulePublish())
+    .catch((err) => console.error("אתר הרעיונות:", err instanceof Error ? err.message : err));
+}
 
 // עדכון אוטומטי – מתחיל מיד, גם אם ווטסאפ עוד לא התחבר (בדיוק כשצריך תיקון)
 startAutoUpdate(async (text) => {

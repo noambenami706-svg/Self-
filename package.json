@@ -26,7 +26,8 @@
     "bot-restart": "tsx scripts/service.ts restart",
     "bot-status": "tsx scripts/service.ts status",
     "bot-log": "tsx scripts/service.ts log",
-    "set-bus": "tsx scripts/set-bus.ts"
+    "set-bus": "tsx scripts/set-bus.ts",
+    "site-setup": "tsx scripts/site-setup.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",

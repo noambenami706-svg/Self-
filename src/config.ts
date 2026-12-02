@@ -46,6 +46,10 @@ const schema = z.object({
     .string()
     .default("")
     .transform((s) => s.split(",").map((x) => x.trim()).filter(Boolean)),
+  /** אתר הרעיונות: owner/repo של ריפו ה-Pages, טוקן GitHub, ומפתח ההצפנה (npm run site-setup ממלא). */
+  SITE_REPO: optionalString,
+  SITE_TOKEN: optionalString,
+  IDEAS_KEY: optionalString,
   /** הנושא הסודי של ntfy להתראות בטלפון (נוצר אוטומטית). */
   NTFY_TOPIC: optionalString,
   STRAVA_CLIENT_ID: optionalString,
