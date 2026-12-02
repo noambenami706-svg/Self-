@@ -139,7 +139,10 @@ await startWhatsApp({
           return;
         }
         // "הגדרת אתר <טוקן>" – מקים את אתר הרעיונות מהטלפון. ההודעה עם הטוקן נמחקת מיד.
-        const siteCmd = incoming.text.trim().match(/^הגדרת אתר\s+(\S+)(?:\s+(\S+))?$/);
+        // גם מפתח שנשלח לבד (בלי "הגדרת אתר") – מטופל ונמחק, ולא נשלח ל-Claude
+        const siteCmd =
+          incoming.text.trim().match(/^הגדרת אתר\s+(\S+)(?:\s+(\S+))?$/) ??
+          incoming.text.trim().match(/^((?:github_pat_|ghp_)[A-Za-z0-9_]{20,})$/);
         if (siteCmd) {
           await wa.sock.sendMessage(incoming.chatJid, { delete: incoming.msg.key }).catch(() => {});
           await wa.sendTo(incoming.chatJid, "⏳ מקים את אתר הרעיונות... (מחקתי את ההודעה עם הטוקן)");
