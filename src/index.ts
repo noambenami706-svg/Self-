@@ -17,7 +17,6 @@ import { sendBriefingNow, sendWeeklyNow, startDailyScheduler } from "./scheduler
 import { startGroupWatch } from "./scheduler/groupWatch.js";
 import { ensureNtfyTopic, push } from "./notify/ntfy.js";
 import { UPDATE_FLAG, startAutoUpdate, triggerSelfUpdate } from "./scheduler/autoUpdate.js";
-import { startIdeasSite } from "./web/ideasSite.js";
 
 function status(ok: boolean, label: string, hint?: string) {
   console.log(`${ok ? "✅" : "⬜"} ${label}${!ok && hint ? `  ← ${hint}` : ""}`);
@@ -77,8 +76,6 @@ function friendlyError(err: unknown): string {
 let currentWa: WhatsApp | undefined;
 
 const startedAt = Math.floor(Date.now() / 1000) - 60;
-
-startIdeasSite();
 
 // עדכון אוטומטי – מתחיל מיד, גם אם ווטסאפ עוד לא התחבר (בדיוק כשצריך תיקון)
 startAutoUpdate(async (text) => {
