@@ -491,14 +491,18 @@ const busArrivals = betaZodTool({
     stop_code: z.string().optional(),
     to_city: z.string().optional().describe("עיר יעד לסינון; 'הכל' = בלי סינון"),
     lines: z.array(z.string()).optional(),
+    from_time: z.string().optional().describe("HH:MM – רק אוטובוסים שמגיעים מהשעה הזו"),
+    to_time: z.string().optional().describe("HH:MM – עד השעה הזו"),
   }),
-  run: async ({ stop_code, to_city, lines }) => {
+  run: async ({ stop_code, to_city, lines, from_time, to_time }) => {
     const stop = stop_code ?? config.BUS_STOP_CODE;
     if (!stop) return "אין קוד תחנה שמור. צריך להוסיף BUS_STOP_CODE בקובץ .env (או לתת קוד תחנה).";
     try {
       return await arrivalsText(stop, {
         toCity: to_city === "הכל" ? undefined : (to_city ?? config.BUS_TO_CITY),
         lines: lines?.length ? lines : stop_code ? undefined : config.BUS_LINES,
+        fromTime: from_time,
+        toTime: to_time,
       });
     } catch (err) {
       return `שגיאה בזמני אוטובוסים: ${err instanceof Error ? err.message : String(err)}`;

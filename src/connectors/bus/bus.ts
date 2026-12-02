@@ -43,15 +43,28 @@ export async function arrivals(stopCode: string): Promise<Arrival[]> {
       };
     })
     .filter((a) => a.minutes >= -1)
+    // אותו אוטובוס לפעמים מופיע פעמיים – מסירים כפילויות לפי קו + דקה
+    .filter((a, i, all) => all.findIndex((b) => b.line === a.line && Math.abs(b.eta.getTime() - a.eta.getTime()) < 60_000) === i)
     .sort((a, b) => a.eta.getTime() - b.eta.getTime());
 }
 
 /** טקסט קצר לבוט: הקווים הקרובים, עם סינון לפי עיר יעד או מספרי קווים. */
-export async function arrivalsText(stopCode: string, opts: { toCity?: string; lines?: string[] } = {}): Promise<string> {
+export async function arrivalsText(
+  stopCode: string,
+  opts: { toCity?: string; lines?: string[]; fromTime?: string; toTime?: string } = {},
+): Promise<string> {
   let list = await arrivals(stopCode);
+  // חלון שעות (שעון ישראל), למשל 07:45–08:10
+  if (opts.fromTime || opts.toTime) {
+    const hhmm = (d: Date) => d.toLocaleTimeString("en-GB", { timeZone: "Asia/Jerusalem", hour: "2-digit", minute: "2-digit" });
+    list = list.filter((a) => (!opts.fromTime || hhmm(a.eta) >= opts.fromTime) && (!opts.toTime || hhmm(a.eta) <= opts.toTime));
+  }
   if (opts.lines?.length) list = list.filter((a) => opts.lines!.includes(a.line));
   else if (opts.toCity) list = list.filter((a) => a.city.includes(opts.toCity!) || a.destination.includes(opts.toCity!));
-  if (!list.length) return "אין אוטובוסים מתאימים בזמן הקרוב (הנתונים מראים בערך שעה קדימה).";
+  if (!list.length)
+    return opts.fromTime || opts.toTime
+      ? `אין עדיין אוטובוסים מתאימים בין ${opts.fromTime ?? ""} ל-${opts.toTime ?? ""} (הנתונים מראים בערך שעה קדימה).`
+      : "אין אוטובוסים מתאימים בזמן הקרוב (הנתונים מראים בערך שעה קדימה).";
   return list
     .slice(0, 8)
     .map((a) => {
