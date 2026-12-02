@@ -2,7 +2,7 @@ import { betaZodTool } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { and, asc, desc, eq, gte, like, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db, schema } from "../db/index.js";
-import { allowedGroups } from "../whatsapp/groups.js";
+import { addAllowedGroupByName, allowedGroups } from "../whatsapp/groups.js";
 import { MASHOV_ENDPOINTS } from "../connectors/school/mashov.js";
 import { activityDetails, recentActivities, stravaConfigured } from "../connectors/strava/strava.js";
 import { forecast } from "../connectors/weather/weather.js";
@@ -58,6 +58,20 @@ const listGroups = betaZodTool({
   description: "רשימת קבוצות הווטסאפ שנועם אישר לבוט לקרוא.",
   inputSchema: z.object({}),
   run: async () => json([...allowedGroups.values()]),
+});
+
+const addGroup = betaZodTool({
+  name: "add_group",
+  description: "מוסיף קבוצת ווטסאפ לרשימת הקבוצות שהבוט קורא ומתריע עליהן, לפי השם שלה (מספיק חלק מהשם, בלי אימוג'ים).",
+  inputSchema: z.object({ name: z.string().min(2) }),
+  run: async ({ name }) => {
+    try {
+      const found = await addAllowedGroupByName(name);
+      return found ? `נוספה הקבוצה "${found}". מעכשיו הבוט קורא אותה.` : `לא מצאתי קבוצה בשם "${name}".`;
+    } catch (err) {
+      return `שגיאה: ${err instanceof Error ? err.message : String(err)}`;
+    }
+  },
 });
 
 const getGroupMessages = betaZodTool({
@@ -681,6 +695,7 @@ export const tools = [
   rememberFact,
   forgetFact,
   listGroups,
+  addGroup,
   getGroupMessages,
   getWorkoutPlan,
   setWorkoutDay,

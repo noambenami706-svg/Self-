@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { config } from "../config.js";
+import { setEnvValues } from "../util/envFile.js";
 import { DATA_DIR } from "../db/index.js";
 import type { WhatsApp } from "./client.js";
 
@@ -22,7 +23,31 @@ export function normalizeName(name: string): string {
  * + קבוצות שהשם שלהן תואם ל-WHATSAPP_GROUP_NAMES.
  * כותב את התוצאה ל-data/active-groups.txt כדי שיהיה קל לבדוק.
  */
+let lastWa: WhatsApp | undefined;
+
+/**
+ * מוסיף קבוצה לרשימה לפי שם (שומר ב-.env) ומחפש אותה מיד.
+ * מחזיר את השם המלא שנמצא, או undefined אם אין קבוצה כזו.
+ */
+export async function addAllowedGroupByName(name: string): Promise<string | undefined> {
+  if (!lastWa) throw new Error("ווטסאפ עוד לא מחובר");
+  const wanted = normalizeName(name);
+  const all = Object.values(await lastWa.sock.groupFetchAllParticipating());
+  const match =
+    all.find((g) => normalizeName(g.subject ?? "") === wanted) ??
+    all.find((g) => normalizeName(g.subject ?? "").includes(wanted));
+  if (!match) return undefined;
+  const clean = normalizeName(match.subject ?? "");
+  if (!config.WHATSAPP_GROUP_NAMES.some((n) => normalizeName(n) === clean)) {
+    config.WHATSAPP_GROUP_NAMES.push(clean);
+    setEnvValues({ WHATSAPP_GROUP_NAMES: config.WHATSAPP_GROUP_NAMES.join("|") });
+  }
+  await resolveAllowedGroups(lastWa);
+  return match.subject ?? clean;
+}
+
 export async function resolveAllowedGroups(wa: WhatsApp): Promise<{ missing: string[] }> {
+  lastWa = wa;
   const all = Object.values(await wa.sock.groupFetchAllParticipating());
   const byId = new Map(all.map((g) => [g.id, g.subject ?? ""]));
 
