@@ -98,6 +98,33 @@
   .view { animation: in .28s cubic-bezier(.2, .8, .2, 1) both; }
   @keyframes in { from { opacity: 0; transform: translateX(-16px); } }
   @media (prefers-reduced-motion: reduce) { .view { animation: none; } }
+
+  /* editing (iOS Reminders style) */
+  .item { cursor: pointer; }
+  .item .circle { cursor: pointer; }
+  .item.pending { opacity: .55; }
+  .newrow { color: var(--blue); gap: 12px; cursor: pointer; }
+  .newrow .plus { width: 22px; height: 22px; border-radius: 50%; background: var(--blue); color: #fff; display: grid; place-items: center; font-size: 18px; line-height: 1; flex: none; }
+  .folder.add .ficon { display: grid; place-items: center; border: 2px dashed var(--sep); border-radius: 12px; aspect-ratio: 120 / 96; }
+  .folder.add .ficon span { font-size: 30px; color: var(--blue); }
+  .folder.add .fname { color: var(--blue); }
+
+  .scrim { position: fixed; inset: 0; background: rgba(0, 0, 0, .35); z-index: 20; opacity: 0; transition: opacity .25s; }
+  .scrim.on { opacity: 1; }
+  .sheet { position: fixed; inset-inline: 0; bottom: 0; z-index: 21; background: var(--bg); border-radius: 14px 14px 0 0; padding: 8px max(16px, env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); transform: translateY(100%); transition: transform .3s cubic-bezier(.2, .8, .2, 1); max-width: 680px; margin: 0 auto; }
+  .sheet.on { transform: none; }
+  .grab { width: 36px; height: 5px; border-radius: 3px; background: var(--sep); margin: 0 auto 8px; }
+  .shead { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
+  .shead b { font-size: 17px; font-weight: 600; }
+  .shead .btn.strong { font-weight: 600; }
+  .field { background: var(--group); border-radius: 10px; margin: 8px 0 16px; overflow: hidden; }
+  .field textarea, .field input, .field select { width: 100%; border: 0; background: none; color: var(--label); font: inherit; font-size: 17px; padding: 12px 16px; outline: none; resize: none; }
+  .field textarea { min-height: 96px; line-height: 1.4; }
+  .field .sep { height: .5px; background: var(--sep); margin-inline-start: 16px; }
+  .danger { width: 100%; background: var(--group); color: #ff3b30; border: 0; border-radius: 10px; font: inherit; font-size: 17px; min-height: 48px; cursor: pointer; }
+  @media (prefers-color-scheme: dark) { .danger { color: #ff453a; } }
+  .toast { position: fixed; left: 50%; top: calc(54px + env(safe-area-inset-top)); transform: translate(-50%, -12px); background: rgba(30, 30, 32, .92); color: #fff; padding: 10px 16px; border-radius: 20px; font-size: 15px; z-index: 30; opacity: 0; transition: .25s; pointer-events: none; white-space: nowrap; }
+  .toast.on { opacity: 1; transform: translate(-50%, 0); }
 </style>
 </head>
 <body>
@@ -110,6 +137,9 @@
   <button class="btn" id="refresh" aria-label="רענון">רענון</button>
 </nav>
 <main class="wrap" id="app"></main>
+<div class="scrim" id="scrim" hidden></div>
+<form class="sheet" id="sheet" hidden autocomplete="off"></form>
+<div class="toast" id="toast"></div>
 
 <script>
 (() => {
@@ -117,6 +147,8 @@
   const key = new URLSearchParams(location.hash.slice(1)).get("k");
   const COLORS = ["#ff2d55", "#ff9500", "#007aff", "#34c759", "#af52de", "#5ac8fa", "#ffcc00", "#ff3b30", "#5856d6", "#8e8e93"];
   let data = null, folder = null, query = "";
+  const pending = []; // שינויים שנשלחו ועוד לא הגיעו מהבוט
+  let tempId = -1;
 
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
@@ -152,7 +184,7 @@
   }
 
   function itemRows(items, showFolder) {
-    return items.map((i) => `<div class="row item ${i.done ? "done" : ""}"><span class="circle"></span><span class="txt"><span class="t">${esc(i.text)}</span><span class="meta">${showFolder ? esc(i.folder) + " · " : ""}${when(i.createdAt)}</span></span></div>`).join("");
+    return items.map((i) => `<div class="row item ${i.done ? "done" : ""} ${i.id < 0 ? "pending" : ""}" data-id="${i.id}"><span class="circle" data-act="toggle"></span><span class="txt"><span class="t">${esc(i.text)}</span><span class="meta">${showFolder ? esc(i.folder) + " · " : ""}${i.id < 0 ? "שומר…" : when(i.createdAt)}</span></span></div>`).join("");
   }
 
   function renderHome() {
@@ -166,7 +198,7 @@
     } else {
       body = `<div class="grid">${data.folders
         .map((f) => `<button class="folder" data-f="${esc(f.name)}"><span class="ficon">${FOLDER_SVG}<span class="emo">${f.emoji}</span></span><span class="fname">${esc(f.name)}</span><span class="fcount">${openCount(f) === 0 ? "ריקה" : openCount(f) === 1 ? "פריט אחד" : `${openCount(f)} פריטים`}</span></button>`)
-        .join("")}</div>`;
+        .join("")}<button class="folder add" data-act="newFolder"><span class="ficon"><span>+</span></span><span class="fname">תיקייה חדשה</span></button></div>`;
     }
     $("app").innerHTML = `<div class="view"><h1>רעיונות</h1><p class="caption">${total} רעיונות · עודכן ${updated}</p>
       <label class="search"><svg viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="5.5" stroke="currentColor" stroke-width="1.6"/><path d="M11 11l3.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
@@ -181,9 +213,8 @@
     const f = data.folders.find((x) => x.name === folder);
     if (!f) { folder = null; return renderHome(); }
     const items = [...f.items.filter((i) => !i.done), ...f.items.filter((i) => i.done)];
-    const body = items.length
-      ? `<div class="group">${itemRows(items, false)}</div>`
-      : `<div class="empty"><span class="big">${f.emoji}</span><b>עוד ריק</b>כתוב לבוט: "תוסיף ל${esc(f.name)}: …"</div>`;
+    const newRow = `<button class="row newrow" data-act="new"><span class="plus">+</span><span class="name">רעיון חדש</span></button>`;
+    const body = `<div class="group">${itemRows(items, false)}${newRow}</div>`;
     $("app").innerHTML = `<div class="view"><h1><span>${f.emoji}</span>${esc(f.name)}</h1><p class="caption">${openCount(f)} פתוחים${f.items.length - openCount(f) ? ` · ${f.items.length - openCount(f)} בוצעו` : ""}</p>${body}</div>`;
     $("back").classList.remove("ghost");
     $("mid").textContent = f.name;
@@ -200,14 +231,148 @@
       const k = await crypto.subtle.importKey("raw", b64url(key), "AES-GCM", false, ["decrypt"]);
       const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(enc.iv) }, k, b64(enc.ct));
       data = JSON.parse(new TextDecoder().decode(plain));
-      if (document.activeElement?.id !== "q") render();
+      // שינויים שעוד לא הגיעו מהבוט – מחילים שוב מקומית
+      const since = Date.parse(data.updatedAt);
+      for (let n = pending.length - 1; n >= 0; n--) if (pending[n].ts < since - 5000) pending.splice(n, 1);
+      for (const p of pending) applyLocal(p.op, true);
+      if (document.activeElement?.id !== "q" && $("sheet").hidden) render();
     } catch {
       if (!data) empty("😕", "לא הצלחתי לטעון", "בדוק שפתחת את הקישור המלא מהבוט, ונסה לרענן.");
     }
   }
 
+  // ---------- עריכה ----------
+  const findItem = (id) => {
+    for (const f of data.folders) { const i = f.items.find((x) => x.id === id); if (i) return { f, i }; }
+    return null;
+  };
+
+  function applyLocal(op, replay) {
+    if (op.op === "add") {
+      const f = data.folders.find((x) => x.name === op.folder) ?? (data.folders.push({ name: op.folder, emoji: "📁", items: [] }), data.folders.at(-1));
+      if (!replay || !f.items.some((x) => x.text === op.text)) f.items.unshift({ id: op._tmp ?? tempId--, text: op.text, done: false, createdAt: new Date().toISOString().replace("T", " ").slice(0, 19) });
+    } else if (op.op === "addFolder") {
+      if (!data.folders.some((x) => x.name === op.name)) data.folders.push({ name: op.name, emoji: op.emoji || "📁", items: [] });
+    } else {
+      const hit = findItem(op.id);
+      if (!hit) return;
+      if (op.op === "done") hit.i.done = op.done;
+      if (op.op === "delete") hit.f.items.splice(hit.f.items.indexOf(hit.i), 1);
+      if (op.op === "edit") {
+        if (op.text) hit.i.text = op.text;
+        if (op.folder && op.folder !== hit.f.name) {
+          hit.f.items.splice(hit.f.items.indexOf(hit.i), 1);
+          const to = data.folders.find((x) => x.name === op.folder);
+          if (to) to.items.unshift(hit.i);
+        }
+      }
+    }
+  }
+
+  let topicP = null;
+  async function topic() {
+    topicP ??= crypto.subtle.digest("SHA-256", new TextEncoder().encode("inbox:" + key)).then((h) =>
+      "ideas-" + [...new Uint8Array(h)].map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 32));
+    return topicP;
+  }
+
+  async function send(op) {
+    if (op.op === "add") op._tmp = tempId--;
+    applyLocal(op, false);
+    pending.push({ op, ts: Date.now() });
+    render();
+    try {
+      const { _tmp, ...clean } = op;
+      const k = await crypto.subtle.importKey("raw", b64url(key), "AES-GCM", false, ["encrypt"]);
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, k, new TextEncoder().encode(JSON.stringify(clean)));
+      const enc = (u) => btoa(String.fromCharCode(...new Uint8Array(u)));
+      const res = await fetch(`https://ntfy.sh/${await topic()}`, { method: "POST", body: JSON.stringify({ iv: enc(iv), ct: enc(ct) }) });
+      if (!res.ok) throw new Error();
+      toast("נשמר ✓");
+      setTimeout(load, 25000);
+    } catch {
+      toast("לא נשמר – בדוק אינטרנט ונסה שוב");
+    }
+  }
+
+  let toastT;
+  function toast(t) {
+    const el = $("toast"); el.textContent = t; el.classList.add("on");
+    clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("on"), 1800);
+  }
+
+  function openSheet(html, onSubmit, onDelete) {
+    const sheet = $("sheet"), scrim = $("scrim");
+    sheet.innerHTML = `<div class="grab"></div>${html}`;
+    sheet.hidden = scrim.hidden = false;
+    requestAnimationFrame(() => { sheet.classList.add("on"); scrim.classList.add("on"); sheet.querySelector("textarea, input")?.focus(); });
+    sheet.onsubmit = (e) => { e.preventDefault(); if (onSubmit(new FormData(sheet)) !== false) closeSheet(); };
+    sheet.querySelector("[data-cancel]").onclick = closeSheet;
+    const del = sheet.querySelector("[data-delete]");
+    if (del) del.onclick = () => { onDelete(); closeSheet(); };
+  }
+  function closeSheet() {
+    const sheet = $("sheet"), scrim = $("scrim");
+    sheet.classList.remove("on"); scrim.classList.remove("on");
+    setTimeout(() => { sheet.hidden = scrim.hidden = true; sheet.innerHTML = ""; }, 280);
+  }
+  $("scrim").addEventListener("click", closeSheet);
+
+  const head = (title, action) => `<div class="shead"><button type="button" class="btn" data-cancel>ביטול</button><b>${title}</b><button type="submit" class="btn strong">${action}</button></div>`;
+  const folderOptions = (sel) => data.folders.map((f) => `<option ${f.name === sel ? "selected" : ""} value="${esc(f.name)}">${f.emoji} ${esc(f.name)}</option>`).join("");
+
+  function newIdea(inFolder) {
+    openSheet(
+      `${head("רעיון חדש", "הוספה")}<div class="field"><textarea name="text" maxlength="1000" placeholder="מה הרעיון?"></textarea><div class="sep"></div><select name="folder">${folderOptions(inFolder)}</select></div>`,
+      (fd) => { const text = String(fd.get("text")).trim(); if (!text) return false; send({ op: "add", folder: String(fd.get("folder")), text }); },
+    );
+  }
+
+  function editIdea(id) {
+    const hit = findItem(id);
+    if (!hit) return;
+    if (id < 0) return toast("עוד שומר… נסה שוב בעוד רגע");
+    openSheet(
+      `${head("עריכה", "שמירה")}<div class="field"><textarea name="text" maxlength="1000">${esc(hit.i.text)}</textarea><div class="sep"></div><select name="folder">${folderOptions(hit.f.name)}</select></div><button type="button" class="danger" data-delete>מחיקת הרעיון</button>`,
+      (fd) => {
+        const text = String(fd.get("text")).trim(), to = String(fd.get("folder"));
+        if (!text) return false;
+        const op = { op: "edit", id };
+        if (text !== hit.i.text) op.text = text;
+        if (to !== hit.f.name) op.folder = to;
+        if (op.text || op.folder) send(op);
+      },
+      () => send({ op: "delete", id }),
+    );
+  }
+
+  function newFolder() {
+    openSheet(
+      `${head("תיקייה חדשה", "יצירה")}<div class="field"><input name="name" maxlength="80" placeholder="שם התיקייה"><div class="sep"></div><input name="emoji" maxlength="8" placeholder="אימוג'י (לא חובה)"></div>`,
+      (fd) => {
+        const name = String(fd.get("name")).trim();
+        if (!name) return false;
+        send({ op: "addFolder", name, emoji: String(fd.get("emoji")).trim() || undefined });
+      },
+    );
+  }
+
   $("app").addEventListener("click", (e) => {
-    const row = e.target.closest("button.folder, button.row");
+    const act = e.target.closest("[data-act]")?.dataset.act;
+    if (act === "newFolder") return newFolder();
+    if (act === "new") return newIdea(folder);
+    const item = e.target.closest(".item");
+    if (item) {
+      const id = Number(item.dataset.id);
+      if (act === "toggle") {
+        if (id < 0) return;
+        const hit = findItem(id);
+        return hit && send({ op: "done", id, done: !hit.i.done });
+      }
+      return editIdea(id);
+    }
+    const row = e.target.closest("button.folder");
     if (!row) return;
     folder = row.dataset.f;
     history.pushState({ folder }, "", location.href);

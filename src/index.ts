@@ -19,6 +19,7 @@ import { ensureNtfyTopic, push } from "./notify/ntfy.js";
 import { UPDATE_FLAG, startAutoUpdate, triggerSelfUpdate } from "./scheduler/autoUpdate.js";
 import { ensureDefaultFolders, publishViewer, schedulePublish, siteConfigured } from "./site/publish.js";
 import { pagesManual, setupSite } from "./site/setup.js";
+import { startInboxWatch } from "./site/inbox.js";
 
 function status(ok: boolean, label: string, hint?: string) {
   console.log(`${ok ? "✅" : "⬜"} ${label}${!ok && hint ? `  ← ${hint}` : ""}`);
@@ -82,6 +83,7 @@ const startedAt = Math.floor(Date.now() / 1000) - 60;
 // אתר הרעיונות: תיקיות ברירת מחדל, ועדכון העמוד והנתונים בהפעלה (אחרי עדכון עיצוב למשל)
 await ensureDefaultFolders();
 if (siteConfigured()) {
+  startInboxWatch();
   void publishViewer()
     .then(() => schedulePublish())
     .catch((err) => console.error("אתר הרעיונות:", err instanceof Error ? err.message : err));
@@ -148,6 +150,7 @@ await startWhatsApp({
           await wa.sendTo(incoming.chatJid, "⏳ מקים את אתר הרעיונות... (מחקתי את ההודעה עם הטוקן)");
           try {
             const url = await setupSite(siteCmd[1]!, siteCmd[2] ?? "ideas");
+            startInboxWatch();
             const manual = pagesManual
               ? `\n⚠️ צריך עוד שלב אחד: ב-GitHub ← הריפו ideas ← Settings ← Pages ← Branch: main ← Save.\n`
               : "";

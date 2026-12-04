@@ -2,7 +2,7 @@
  * אתר הרעיונות: הבוט מצפין את כל הרעיונות ומעלה אותם לריפו ציבורי קטן עם GitHub Pages.
  * רק מי שיש לו את הקישור המלא (עם המפתח אחרי ה-#) יכול לקרוא. המפתח לא נשלח לשרת אף פעם.
  */
-import { createCipheriv, randomBytes } from "node:crypto";
+import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:crypto";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -29,6 +29,21 @@ export function encrypt(json: unknown, keyB64url: string): { iv: string; ct: str
   const c = createCipheriv("aes-256-gcm", key, iv);
   const ct = Buffer.concat([c.update(JSON.stringify(json), "utf8"), c.final(), c.getAuthTag()]);
   return { iv: iv.toString("base64"), ct: ct.toString("base64") };
+}
+
+/** פענוח של מה שהדפדפן הצפין (WebCrypto AES-GCM, התג ב-16 הבתים האחרונים). */
+export function decrypt(enc: { iv: string; ct: string }, keyB64url: string): unknown {
+  const key = Buffer.from(keyB64url, "base64url");
+  const buf = Buffer.from(enc.ct, "base64");
+  const d = createDecipheriv("aes-256-gcm", key, Buffer.from(enc.iv, "base64"));
+  d.setAuthTag(buf.subarray(buf.length - 16));
+  const plain = Buffer.concat([d.update(buf.subarray(0, buf.length - 16)), d.final()]);
+  return JSON.parse(plain.toString("utf8"));
+}
+
+/** הנושא ב-ntfy שאליו האתר שולח שינויים – נגזר מהמפתח, כך שרק מי שיש לו את הקישור יודע אותו. */
+export function inboxTopic(keyB64url: string): string {
+  return `ideas-${createHash("sha256").update(`inbox:${keyB64url}`).digest("hex").slice(0, 32)}`;
 }
 
 export function newKey(): string {
