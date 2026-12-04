@@ -20,6 +20,7 @@ import { UPDATE_FLAG, startAutoUpdate, triggerSelfUpdate } from "./scheduler/aut
 import { ensureDefaultFolders, publishViewer, schedulePublish, siteConfigured } from "./site/publish.js";
 import { pagesManual, setupSite } from "./site/setup.js";
 import { startInboxWatch } from "./site/inbox.js";
+import { healthPostUrl, startHealthWatch } from "./connectors/health/health.js";
 
 function status(ok: boolean, label: string, hint?: string) {
   console.log(`${ok ? "✅" : "⬜"} ${label}${!ok && hint ? `  ← ${hint}` : ""}`);
@@ -82,6 +83,7 @@ const startedAt = Math.floor(Date.now() / 1000) - 60;
 
 // אתר הרעיונות: תיקיות ברירת מחדל, ועדכון העמוד והנתונים בהפעלה (אחרי עדכון עיצוב למשל)
 await ensureDefaultFolders();
+startHealthWatch();
 if (siteConfigured()) {
   startInboxWatch();
   void publishViewer()
@@ -161,6 +163,14 @@ await startWhatsApp({
               `❌ לא הצלחתי: ${err instanceof Error ? err.message : String(err)}\nבדוק שהריפו ideas ציבורי ושלטוקן יש Contents + Pages (Read and write).`,
             );
           }
+          return;
+        }
+        // "הגדרת בריאות" – שולח את הכתובת לקיצור הדרך באייפון
+        if (/^הגדרת בריאות$/.test(incoming.text.trim())) {
+          const url = healthPostUrl();
+          startHealthWatch();
+          await wa.sendTo(incoming.chatJid, `❤️‍🩹 *כתובת לקיצור הדרך*\n━━━━━━━━━━\nלחיצה ארוכה ← העתקה, ותדביק בשלב של "קבלת התוכן של כתובת URL":`);
+          await wa.sendTo(incoming.chatJid, url);
           return;
         }
         if (/^סיכום( שבועי)?$/.test(incoming.text.trim())) {

@@ -50,6 +50,8 @@ const schema = z.object({
   SITE_REPO: optionalString,
   SITE_TOKEN: optionalString,
   IDEAS_KEY: optionalString,
+  /** נושא סודי ב-ntfy שאליו קיצור הדרך באייפון שולח נתוני בריאות (נוצר אוטומטית). */
+  HEALTH_TOPIC: optionalString,
   /** הנושא הסודי של ntfy להתראות בטלפון (נוצר אוטומטית). */
   NTFY_TOPIC: optionalString,
   STRAVA_CLIENT_ID: optionalString,

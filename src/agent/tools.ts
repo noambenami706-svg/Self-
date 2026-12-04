@@ -6,6 +6,7 @@ import { addAllowedGroupByName, allowedGroups } from "../whatsapp/groups.js";
 import { MASHOV_ENDPOINTS } from "../connectors/school/mashov.js";
 import { activityDetails, recentActivities, stravaConfigured } from "../connectors/strava/strava.js";
 import { forecast } from "../connectors/weather/weather.js";
+import { healthHistory } from "../connectors/health/health.js";
 import { shabbatTimes } from "../connectors/shabbat/shabbat.js";
 import { computePortfolios } from "../connectors/market/portfolio.js";
 import { arrivalsText } from "../connectors/bus/bus.js";
@@ -623,6 +624,15 @@ const folderManage = betaZodTool({
   },
 });
 
+// ---------- בריאות (גרמין דרך האייפון) ----------
+
+const health = betaZodTool({
+  name: "get_health",
+  description: "שינה, צעדים, דופק במנוחה ו-HRV מהשעון (גרמין → בריאות באייפון), לפי ימים, מהחדש לישן.",
+  inputSchema: z.object({ days: z.number().int().min(1).max(30).optional().describe("ברירת מחדל 7") }),
+  run: async ({ days }) => healthHistory(days ?? 7),
+});
+
 // ---------- תזכורות ----------
 
 const addReminder = betaZodTool({
@@ -711,6 +721,7 @@ export const tools = [
   calendarCreateEvent,
   calendarDeleteEvent,
   weather,
+  health,
   shabbat,
   busArrivals,
   ideaAdd,

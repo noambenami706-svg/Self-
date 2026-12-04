@@ -184,3 +184,15 @@ export const ideas = sqliteTable("ideas", {
   done: integer("done", { mode: "boolean" }).notNull().default(false),
   createdAt: createdAt(),
 });
+
+/** נתוני בריאות יומיים מהאייפון (גרמין → בריאות → קיצור דרך → הבוט). */
+export const healthLog = sqliteTable("health_log", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  date: text("date").notNull().unique(), // YYYY-MM-DD (היום שבו נשלח)
+  sleepHours: real("sleep_hours"),
+  steps: integer("steps"),
+  restingHr: integer("resting_hr"),
+  hrv: real("hrv"),
+  raw: text("raw"),
+  createdAt: createdAt(),
+});
