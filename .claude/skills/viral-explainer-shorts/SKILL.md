@@ -121,3 +121,8 @@ golf balls have dimples; why mirrors in elevators reduce complaints; why trains 
 8. Bright saturated daylight worlds, complementary palette, textured surfaces. No dark empty rooms.
 9. Mix long moving shots (3-7 s fly-throughs) with fast cuts; not one cut per word.
 10. Spectacle lands on the last word, then hard-cut to frame 1 so the video loops.
+11. The hero is an underdog, not a know-it-all; one narrator joke against him ("Does he know what he's doing? Not really.").
+12. A diegetic deadline or setback (banner "OPENING TOMORROW", a crushed test) in the middle.
+13. Before the payoff, explain the mechanism with an everyday analogy shot (car on a hairpin at 5 vs 60), then a clean shot with a glow trail on the critical spot.
+14. Night = moonlit blue with stars, string lights and rim light. Never a black empty room.
+15. Final shot: the spectacle behind, the hero's reaction in the foreground, then cut to frame 1.
