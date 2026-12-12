@@ -1,4 +1,4 @@
-N: [dramatic] He bakes a painting in his oven... to fool the most dangerous man in Europe.
+N: [dramatic] He bakes a fake painting in his oven... to fool Hitler's right-hand man. And later, to save his own life... he has to prove he's a fraud.
 N: This is Han. And everyone thinks Han is a terrible painter.
 CRITIC: [mocking] Han, my dog paints better than you! [laughs]
 N: [laughs] Brutal. So Han wants revenge. And his plan is insane. He's gonna fake a Vermeer. You know Girl with a Pearl Earring? That guy. There are only thirty-five Vermeers in the world. Find a new one... you're rich.
@@ -6,7 +6,7 @@ N: But there's a catch. Old paint is rock hard. Fresh paint? Soft. So what does 
 N: Then he shows it to the world's top Vermeer expert. And the guy goes...
 EXPERT: [awed] The masterpiece of Vermeer!
 N: [laughs] The masterpiece. From the guy whose dog paints better.
-N: [excited] And it gets crazier. Hermann Göring, Hitler's right-hand man, wants one. So bad, he trades 137 real paintings... for one fake.
+N: [excited] And it gets crazier. Hermann Göring, the most powerful Nazi after Hitler, wants one. So bad, he trades 137 real paintings... for one fake.
 GORING: [laughs] It's mine!
 N: [serious] But then the Nazis lose the war. The Dutch find the painting... and it leads straight to Han.
 INTERRO: [shouting] You sold a Dutch treasure to the Nazis! [menacing] The punishment... is death.
