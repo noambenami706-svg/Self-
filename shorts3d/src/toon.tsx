@@ -183,6 +183,7 @@ export type CharSpec = {
   p: V3; ry?: number; s?: number; body?: string; body2?: string; hat?: Hat; hatC?: string; face?: Face; talk?: boolean; stache?: string;
   glasses?: boolean; red?: boolean; fat?: number; tall?: number; pose?: Pose; hold?: React.ReactNode; holdL?: React.ReactNode; walk?: number; sweat?: boolean; seed?: number; hair?: string;
   keys?: Key[]; stroke?: "l" | "r"; head?: number; lean?: number; fidget?: number;
+  buttons?: string; tie?: string; badge?: boolean; medals?: boolean; epaulettes?: string; collar?: string; splats?: boolean; sash?: string;
 };
 const backOut = (x: number) => { x = Math.max(0, Math.min(1, x)); const c = 1.9; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
 type St = { pose: Required<Pose>; ry: number; head: number; p: V3; lean: number; face: Face; talk: boolean };
@@ -206,7 +207,7 @@ const resolve = (base: St, keys: Key[] | undefined, f: number): { st: St; hop: n
 };
 
 /** Rick-style character: white round head with drawn face, costume torso, thin ink limbs with elbows. ~2.1 units tall at s=1. */
-export const Char3: React.FC<CharSpec> = ({ p, ry = 0, s = 1, body = "#2d3e75", body2, hat = "none", hatC = "#1d2340", face = "neutral", talk = false, stache, glasses, red, fat = 1, tall = 1, pose = {}, hold, holdL, walk = 0, sweat, seed = 0, hair, keys, stroke, head = 0, lean = 0, fidget = 1 }) => {
+export const Char3: React.FC<CharSpec> = ({ p, ry = 0, s = 1, body = "#2d3e75", body2, hat = "none", hatC = "#1d2340", face = "neutral", talk = false, stache, glasses, red, fat = 1, tall = 1, pose = {}, hold, holdL, walk = 0, sweat, seed = 0, hair, keys, stroke, head = 0, lean = 0, fidget = 1, buttons, tie, badge, medals, epaulettes, collar, splats, sash }) => {
   const { t, f } = useShot();
   const base: St = { pose: { la: 0.15, ra: 0.15, laz: 0.18, raz: 0.18, le: 0.35, re: 0.35, ...pose }, ry, head, p, lean, face, talk };
   const { st, hop } = resolve(base, keys, f);
@@ -248,6 +249,20 @@ export const Char3: React.FC<CharSpec> = ({ p, ry = 0, s = 1, body = "#2d3e75", 
           <capsuleGeometry args={[0.29, Math.max(0.01, torsoH - 0.5), 8, 18]} />
         </T>
         {body2 && <T p={[0, hipY + torsoH * 0.32, 0]} c={body2} s={[tw / 0.29 * 1.03, 0.4, 0.83 * Math.sqrt(fat)]} line={0.015}><capsuleGeometry args={[0.29, 0.05, 6, 18]} /></T>}
+        {(() => { // costume details on the torso front
+          const zf = 0.232 * Math.sqrt(fat) + 0.005, top = hipY + torsoH - 0.12, mid = hipY + torsoH * 0.5;
+          return <group>
+            {collar && <><T p={[-0.09, top + 0.02, zf - 0.03]} r={[0.3, 0, 0.6]} c={collar} s={[1, 1, 0.3]} line={0.01}><coneGeometry args={[0.09, 0.16, 3]} /></T>
+              <T p={[0.09, top + 0.02, zf - 0.03]} r={[0.3, 0, -0.6]} c={collar} s={[1, 1, 0.3]} line={0.01}><coneGeometry args={[0.09, 0.16, 3]} /></T></>}
+            {tie && <><TBox p={[0, top - 0.02, zf + 0.01]} s={[0.07, 0.06, 0.03]} c={tie} line={0.008} /><T p={[0, top - 0.2, zf + 0.01]} r={[0, 0, Math.PI]} c={tie} s={[1, 1, 0.25]} line={0.008}><coneGeometry args={[0.06, 0.3, 4]} /></T></>}
+            {buttons && [0, 1, 2].map((k) => <TBall key={k} p={[0, top - 0.12 - k * 0.14, zf + 0.012 - Math.abs(k - 1) * 0.008]} r={0.025} c={buttons} s={[1, 1, 0.5]} line={0.006} />)}
+            {badge && <group position={[-0.13 * fat, top - 0.12, zf - 0.01]}><T r={[Math.PI / 2, 0, 0]} c="#f3c43a" line={0.008}><cylinderGeometry args={[0.055, 0.055, 0.02, 6]} /></T></group>}
+            {medals && ["#c4161c", "#2a4fa8", "#f3c43a"].map((c, k) => <group key={k}><TBox p={[0.1 * fat + k * 0.06 - 0.06, top - 0.06, zf - 0.01]} s={[0.05, 0.05, 0.02]} c={c} line={0.006} /><TBall p={[0.1 * fat + k * 0.06 - 0.06, top - 0.13, zf]} r={0.025} c="#e2b13a" s={[1, 1, 0.4]} line={0.006} /></group>)}
+            {epaulettes && [-1, 1].map((sd) => <TBox key={sd} p={[sd * (tw - 0.05), hipY + torsoH - 0.02, 0]} s={[0.2, 0.05, 0.22]} c={epaulettes} line={0.01} />)}
+            {sash && <TBox p={[0, mid + 0.05, zf - 0.02]} r={[0, 0, 0.75]} s={[0.1, torsoH * 1.1, 0.03]} c={sash} line={0.008} />}
+            {splats && ["#2a4fa8", "#b8392f", "#e8c35a", "#3c7a3a", "#2a4fa8"].map((c, k) => <TBall key={k} p={[Math.sin(k * 2.3) * tw * 0.6, mid - 0.15 + ((k * 0.37) % 0.4), zf - 0.01]} r={0.03 + (k % 2) * 0.015} c={c} s={[1, 0.8, 0.3]} line={0} />)}
+          </group>;
+        })()}
         {arm(-1, P.la + sway(0) + (walk ? -sw * 0.6 : 0) + (stroke === "l" ? strokeA : 0), P.laz + (stroke === "l" ? strokeZ : 0), P.le, holdL)}
         {arm(1, P.ra + sway(1) + (walk ? sw * 0.6 : 0) + (stroke === "r" ? strokeA : 0), P.raz + (stroke === "r" ? strokeZ : 0), P.re, hold)}
         <group position={[0, headY, 0]} rotation={[Math.sin(t * 1.3 + seed) * 0.03 * fidget + (stroke ? Math.sin(t * 7 + seed) * 0.03 : 0), st.head + Math.sin(t * 0.9 + seed) * 0.06 * fidget, Math.sin(t * 1.1 + seed) * 0.03 * fidget]}>

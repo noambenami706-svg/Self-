@@ -9,8 +9,8 @@ import { continueRender, delayRender, staticFile } from "remotion";
 import { V3 } from "./kit";
 
 export const MODELS = ["fancy_picture_frame_01", "Chandelier_01", "ArmChair_01", "WoodenTable_01", "folding_wooden_stool", "Lantern_01", "can_rusted",
-  "Barrel_01", "brass_candleholders", "ceramic_vase_01", "GothicCabinet_01"] as const;
-export const TEXTURES = ["brick_wall_001", "brown_planks_05", "castle_brick_02_red", "checkered_pavement_tiles", "clay_plaster"] as const;
+  "Barrel_01", "brass_candleholders", "ceramic_vase_01", "GothicCabinet_01", "painted_wooden_bench", "hanging_industrial_lamp", "WoodenChair_01", "metal_office_desk"] as const;
+export const TEXTURES = ["brick_wall_001", "brown_planks_05", "castle_brick_02_red", "checkered_pavement_tiles", "clay_plaster", "red_brick_03", "dark_brick_wall", "cobblestone_floor_01", "grey_roof_tiles"] as const;
 export const HDRIS = ["kloofendal_48d_partly_cloudy_puresky", "brown_photostudio_02"] as const;
 
 const gltfs: Record<string, THREE.Group> = {};

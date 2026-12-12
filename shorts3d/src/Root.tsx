@@ -9,7 +9,8 @@ import { Banner, Profile } from "./ChannelArt";
 const stories = [eiffel, antwerp, forger];
 const meta = async ({ props }: { props: ShortProps }) => {
   const words = await (await fetch(staticFile(`${props.story}/voice.words.json`))).json();
-  const total = Math.ceil((words[words.length - 1][1] + 0.9) * 30);
+  const st = stories.find((x) => x.id === props.story);
+  const total = Math.ceil((words[words.length - 1][1] + (st?.tail ?? 0.9)) * 30);
   return { durationInFrames: total, props: { ...props, words, total } };
 };
 export const Root = () => (
