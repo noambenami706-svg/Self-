@@ -10,7 +10,7 @@ import {
   paint, plankTex, plasterTex, wallpaperTex, toonMat,
 } from "../toon";
 
-const SPLIT = 56; // frame where the signature macro cuts to the reaction
+const SPLIT = 64; // frame where the signature macro cuts to the reaction
 // ---------------------------------------------------------------- cast (distinct silhouettes, costume = role)
 const HAN: Omit<CharSpec, "p"> = { body: "#ece4cf", body2: "#5a3b22", hat: "beret", hatC: "#9b1f2e", stache: "#2a1a10", seed: 1, splats: true, collar: "#ffffff", buttons: "#5a3b22" };
 const GUARD_BIG: Omit<CharSpec, "p"> = { body: "#2b3f7a", hat: "police", hatC: "#1b2550", fat: 1.55, seed: 2, buttons: "#f3c43a", badge: true, collar: "#2b3f7a" };
@@ -226,7 +226,7 @@ const forger: Story = {
       ),
     },
     { // 4 newspaper slam: TREASON
-      cue: "That's treason.", flash: true, sfx: [[0, "paper", 0.7], [9, "hit", 0.8]], render: (dur) => {
+      cue: "That's treason.", flash: true, sfx: [[-8, "paper", 0.6]], render: (dur) => {
         const np = newspaper("HET PAROOL", "VERRAAD!", "Painter sold a Vermeer|to Hermann Göring");
         return <ShotScene dur={dur} cam={{ from: [0, 0, 4.4], to: [0, 0, 3.7], look: [0, 0, 0], fov: 44, shake: 0.06 }}>
           <ambientLight intensity={2.2} />
@@ -236,7 +236,7 @@ const forger: Story = {
       },
     },
     { // 5 "The punishment?" - he sweats under the lamp
-      cue: "The punishment?", sfx: [[0, "riser", 0.45]], render: (dur) => (
+      cue: "The punishment?", sfx: [[0, "riser", 0.35]], render: (dur) => (
         <ShotScene dur={dur} cam={{ from: [0.0, 1.95, -2.9], to: [0.0, 1.9, -2.3], look: [0, 1.7, 1.15], fov: 40 }}>
           <Interrogation />
           <Char3 {...HAN} p={[0, 0.22, 1.2]} ry={Math.PI} face="worried" sweat pose={{ la: 0.9, ra: 0.9, laz: 0.0, raz: 0.0, le: 0.6, re: 0.6 }} keys={[{ f: 18, head: 0.35, blend: 3 }, { f: 28, head: -0.3, blend: 3 }]} />
@@ -244,7 +244,7 @@ const forger: Story = {
       ),
     },
     { // 6 DEATH - bars slam, he jumps
-      cue: "Death.", flash: true, grade: "saturate(1.3)", noWhoosh: true, sfx: [[0, "bars", 0.9], [0, "gong", 0.55], [2, "boing", 0.35]], render: (dur) => (
+      cue: "Death.", flash: true, grade: "saturate(1.3)", noWhoosh: true, sfx: [[-5, "bars", 0.9], [17, "gong", 0.5]], render: (dur) => (
         <ShotScene dur={dur} cam={{ from: [0, 2.0, 4.6], to: [0, 2.05, 4.0], look: [0, 1.75, 0], fov: 40, shake: 0.06, ease: "out" }}>
           <RedRoom />
           <Char3 {...HAN} p={[0, 0, 0]} face="shock" red pose={{ ra: 0.3, la: 0.3 }} keys={[{ f: 2, hop: 0.35, pose: { ra: 2.7, raz: 0.5, la: 2.7, laz: 0.5, re: 0.1, le: 0.1 }, blend: 4 }]} />
@@ -280,7 +280,7 @@ const forger: Story = {
       ),
     },
     { // 10 the proof: he signs "J. Vermeer" - everybody's jaw drops - "WHAT?!"
-      cue: "And there", capTop: true, sfx: [[3, "scribble", 0.7], [30, "scribble", 0.6], [SPLIT, "boom", 0.6], [SPLIT + 4, "boing", 0.35], [SPLIT + 10, "guards_what.mp3", 1.0]], render: (dur) => <SignShot dur={dur} />,
+      cue: "And there", capTop: true, sfx: [[3, "scribble", 0.5], [16, "scribble", 0.45], [SPLIT, "boom", 0.6], [SPLIT + 4, "boing", 0.35], [SPLIT + 10, "guards_what.mp3", 1.0]], render: (dur) => <SignShot dur={dur} />,
     },
   ],
 };

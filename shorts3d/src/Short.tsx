@@ -11,7 +11,7 @@ export type Sfx = [number, string, number];
 export type StoryShot = { cue: string; render: (dur: number) => React.ReactNode; flash?: boolean; capTop?: boolean; grade?: string; sfx?: Sfx[]; amb?: [string, number]; noWhoosh?: boolean };
 export type Story = { id: string; shots: StoryShot[]; tail?: number; music?: number; hl?: RegExp };
 const sfxSrc = (story: string, f: string) => staticFile(f.includes(".") ? `${story}/${f}` : `sfx/${f}.wav`);
-export type ShortProps = { story: string; words: Word[]; total: number };
+export type ShortProps = { story: string; words: Word[]; total: number; mute?: boolean; plan?: PlanItem[] };
 
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9']/g, "");
 export const resolveStarts = (shots: StoryShot[], words: Word[], fps: number, total: number) => {
@@ -72,7 +72,22 @@ export const useSpritesReady = () => {
   return ready;
 };
 
-export const makeShort = (story: Story): React.FC<ShortProps> => ({ words, total }) => {
+/** Every sound in the video as data: the offline mixer (mix.mjs) ducks sfx/music under the voice. */
+export type PlanItem = { t: number; file: string; vol: number; bus: "voice" | "dialog" | "sfx" | "amb" | "music"; dur?: number; loop?: boolean };
+export const audioPlan = (story: Story, words: Word[], fps: number, total: number): PlanItem[] => {
+  const starts = resolveStarts(story.shots, words, fps, total); const T = total / fps; const out: PlanItem[] = [];
+  const path = (f: string) => f.includes(".") ? `${story.id}/${f}` : `sfx/${f}.wav`;
+  out.push({ t: 0, file: `${story.id}/voice.mp3`, vol: 1, bus: "voice" });
+  out.push({ t: 0, file: `${story.id}/music.wav`, vol: story.music ?? 0.16, bus: "music", dur: T, loop: true });
+  story.shots.forEach((sh, i) => {
+    if (i > 0 && !sh.noWhoosh) out.push({ t: Math.max(0, starts[i] / fps - (sh.flash ? 0.12 : 0.5)), file: sh.flash ? "sfx/impact2.wav" : "sfx/whoosh3.wav", vol: sh.flash ? 0.6 : 0.5, bus: "sfx" });
+    for (const [off, file, vol] of sh.sfx ?? []) out.push({ t: Math.max(0, (starts[i] + off) / fps), file: path(file), vol, bus: file.includes(".") ? "dialog" : "sfx" });
+    if (sh.amb) out.push({ t: starts[i] / fps, file: path(sh.amb[0]), vol: sh.amb[1], bus: "amb", dur: (starts[i + 1] - starts[i]) / fps, loop: true });
+  });
+  return out;
+};
+
+export const makeShort = (story: Story): React.FC<ShortProps> => ({ words, total, mute }) => {
   useFont();
   const ready0 = useSpritesReady(); const ready1 = useAssetsReady(); const ready = ready0 && ready1;
   const { fps, width, height } = useVideoConfig(); const f = useCurrentFrame();
@@ -97,22 +112,10 @@ export const makeShort = (story: Story): React.FC<ShortProps> => ({ words, total
       })}
       <AbsoluteFill style={{ pointerEvents: "none", background: "radial-gradient(ellipse at center, rgba(0,0,0,0) 55%, rgba(0,0,0,0.38) 100%)" }} />
       <Caption words={words} top={!!shot.capTop} hl={story.hl} />
-      <Audio src={staticFile(`${story.id}/voice.mp3`)} />
-      <Audio src={staticFile(`${story.id}/music.wav`)} volume={story.music ?? 0.16} loop />
-      {starts.slice(1, -1).map((st, i) => story.shots[i + 1].noWhoosh ? null : (
-        <Sequence key={"sfx" + i} from={Math.max(0, st - 4)} durationInFrames={20} layout="none">
-          <Audio src={staticFile(story.shots[i + 1].flash ? "impact.wav" : "whoosh.wav")} volume={story.shots[i + 1].flash ? 0.5 : 0.25} />
+      {!mute && audioPlan(story, words, fps, total).map((it, k) => (
+        <Sequence key={"a" + k} from={Math.round(it.t * fps)} durationInFrames={it.dur ? Math.max(1, Math.round(it.dur * fps)) : Math.max(1, total - Math.round(it.t * fps))} layout="none">
+          <Audio src={staticFile(it.file)} volume={it.vol * (it.bus === "sfx" || it.bus === "amb" ? 0.5 : 1)} loop={it.loop} />
         </Sequence>
-      ))}
-      {story.shots.map((sh, i) => (
-        <React.Fragment key={"fx" + i}>
-          {(sh.sfx ?? []).map(([off, file, vol], k) => (
-            <Sequence key={k} from={starts[i] + off} durationInFrames={Math.max(1, total - starts[i] - off)} layout="none">
-              <Audio src={sfxSrc(story.id, file)} volume={vol} />
-            </Sequence>
-          ))}
-          {sh.amb && <Sequence from={starts[i]} durationInFrames={starts[i + 1] - starts[i]} layout="none"><Audio src={sfxSrc(story.id, sh.amb[0])} volume={sh.amb[1]} loop /></Sequence>}
-        </React.Fragment>
       ))}
     </AbsoluteFill>
   );
