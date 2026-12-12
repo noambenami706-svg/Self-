@@ -5,6 +5,8 @@ description: Write, storyboard and render ~60s vertical YouTube Shorts in the "q
 
 # Viral explainer Shorts ("Quiet Genius" format)
 
+> **Master checklist: `shorts3d/reference/RULES.md` (32 rules). Every script and storyboard must pass all of them before rendering.**
+
 > Part of the **shorts-system** loop (research -> pick -> script -> package -> PRODUCE -> publish -> review).
 > This skill is the PRODUCE stage and the style bible. Read `shorts3d/channel.md` first.
 > Tools: `shorts3d/tools/` (research.py, hookcheck.py, youtube_api.py, vendor/title.py, vendor/retention.py).
