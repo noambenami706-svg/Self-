@@ -74,7 +74,13 @@ def auth_device():
                       "device_code": d["device_code"], "grant_type": "urn:ietf:params:oauth:grant-type:device_code"})
         if "refresh_token" in t:
             os.makedirs(CFG, exist_ok=True); json.dump(t, open(TOKEN, "w")); os.chmod(TOKEN, 0o600)
-            print("Connected. Saved", TOKEN); return
+            print("Connected. Saved", TOKEN)
+            try:
+                _, me = api("https://www.googleapis.com/youtube/v3/channels", {"part": "snippet,statistics", "mine": "true"})
+                for ch in me.get("items", []):
+                    print(f"Channel: {ch['snippet']['title']}  ({ch['statistics'].get('subscriberCount','?')} subscribers)")
+            except Exception as e: print("connected, but channel lookup failed:", e)
+            return
         if t.get("error") == "slow_down": wait += 5
         elif t.get("error") != "authorization_pending": sys.exit(f"auth failed: {t}")
     sys.exit("code expired - run auth --device again")
