@@ -144,6 +144,23 @@ def character(img, x, y, s=1.0, shirt=(60, 160, 120), hat=None, expr="neutral", 
     elif hat == "bicorne":
         d.chord([hx - 110 * s, top - 60 * s, hx + 110 * s, top + 50 * s], 180, 360, fill=INK)
         d.ellipse([hx - 12 * s, top - 40 * s, hx + 12 * s, top - 16 * s], fill=(240, 200, 60))
+    elif hat == "tophat":
+        d.rectangle([hx - 50 * s, top - 120 * s, hx + 50 * s, top + 10 * s], fill=INK)
+        d.rectangle([hx - 50 * s, top - 30 * s, hx + 50 * s, top - 12 * s], fill=(160, 30, 40))
+        d.rounded_rectangle([hx - 90 * s, top, hx + 90 * s, top + 22 * s], radius=int(10 * s), fill=INK)
+    elif hat == "bowler":
+        d.chord([hx - 62 * s, top - 60 * s, hx + 62 * s, top + 50 * s], 180, 360, fill=(90, 60, 40), outline=INK, width=lw)
+        d.rounded_rectangle([hx - 88 * s, top - 6 * s, hx + 88 * s, top + 14 * s], radius=int(9 * s), fill=(90, 60, 40), outline=INK, width=max(2, lw - 3))
+    elif hat == "bun":
+        d.ellipse([hx - 40 * s, top - 70 * s, hx + 40 * s, top + 4 * s], fill=(120, 70, 40), outline=INK, width=lw)
+        d.chord([hx - hr, hy - hr, hx + hr, hy + hr * .5], 180, 360, fill=(120, 70, 40), outline=INK, width=lw)
+    elif hat == "beanie":
+        d.chord([hx - 80 * s, top - 30 * s, hx + 80 * s, top + 80 * s], 180, 360, fill=(30, 30, 35), outline=INK, width=lw)
+        d.rectangle([hx - 80 * s, top + 14 * s, hx + 80 * s, top + 30 * s], fill=(50, 50, 55), outline=INK, width=max(2, lw - 3))
+    elif hat == "straw":
+        d.ellipse([hx - 125 * s, top - 2 * s, hx + 125 * s, top + 36 * s], fill=(230, 200, 110), outline=INK, width=lw)
+        d.chord([hx - 62 * s, top - 55 * s, hx + 62 * s, top + 40 * s], 180, 360, fill=(230, 200, 110), outline=INK, width=lw)
+        d.rectangle([hx - 60 * s, top + 2 * s, hx + 60 * s, top + 14 * s], fill=(180, 40, 40))
     elif hat == "crown":
         d.polygon([(hx - 60 * s, top + 15 * s), (hx - 60 * s, top - 50 * s), (hx - 30 * s, top - 15 * s), (hx, top - 60 * s),
                    (hx + 30 * s, top - 15 * s), (hx + 60 * s, top - 50 * s), (hx + 60 * s, top + 15 * s)], fill=(245, 200, 40), outline=INK)
