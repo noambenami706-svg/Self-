@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """youtube_api.py - connect to YOUR channel with the official YouTube APIs (OAuth, your own Google project).
 
-    python3 youtube_api.py auth                         # once, on a computer with a browser
+    python3 youtube_api.py auth                         # once, on a computer with a browser (Desktop-app client)
+    python3 youtube_api.py auth --device                # cloud session: open google.com/device, type the code
     python3 youtube_api.py upload out/x.mp4 --title "..." --description-file d.txt --tags heist,history \
             --publish-at 2026-12-14T17:00:00Z           # private + scheduled; or --privacy public|unlisted
     python3 youtube_api.py stats --last 20              # views / likes / comments per recent upload
@@ -14,22 +15,69 @@ OAuth client ID -> "Desktop app" -> download JSON to ~/.config/shorts-studio/cli
 Then `auth` opens Google's sign-in page and stores a refresh token in ~/.config/shorts-studio/token.json.
 Neither file goes in the repo.
 
+Cloud-session setup (what Claude uses): create the OAuth client as "TVs and Limited Input devices" instead.
+The client ID goes in ~/.config/shorts-studio/client_id; the client ID + secret are saved once through the
+session's secure credential form as Basic auth for oauth2.googleapis.com, so the secret never touches disk
+or chat. The refresh token lives in token.json inside the container: a new container means `auth --device` again.
+
 IMPORTANT: Google locks videos uploaded through an UNVERIFIED API project to private until the project
 passes Google's API audit. Until then use `upload --privacy private` to stage the video with all its
 metadata, and flip it to public in YouTube Studio (one tap), or upload from the Studio app directly.
 Quota: an upload costs 1600 of the 10,000 daily units (~6 uploads/day).
 """
-import argparse, http.server, json, os, sys, threading, time, urllib.parse, urllib.request, webbrowser
+import argparse, urllib.error, http.server, json, os, sys, threading, time, urllib.parse, urllib.request, webbrowser
 
 CFG = os.path.expanduser("~/.config/shorts-studio")
 SECRET, TOKEN = os.path.join(CFG, "client_secret.json"), os.path.join(CFG, "token.json")
 SCOPES = "https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.readonly https://www.googleapis.com/auth/yt-analytics.readonly"
 
+CLIENT_ID = os.path.join(CFG, "client_id")   # cloud mode: only the (public) client ID lives here
+
 def client():
-    d = json.load(open(SECRET)); return d.get("installed") or d.get("web")
+    """Local mode: client_secret.json. Cloud mode: client ID file/env, and the client SECRET is never on disk -
+    the session's network proxy injects it as HTTP Basic auth on oauth2.googleapis.com (Google accepts
+    client_secret_basic)."""
+    if os.path.exists(SECRET):
+        d = json.load(open(SECRET)); return d.get("installed") or d.get("web")
+    cid = os.environ.get("YT_CLIENT_ID") or (open(CLIENT_ID).read().strip() if os.path.exists(CLIENT_ID) else None)
+    if not cid: sys.exit("No client: put client_secret.json in ~/.config/shorts-studio, or the client ID in "
+                         "~/.config/shorts-studio/client_id (cloud mode, secret injected by the proxy).")
+    return {"client_id": cid, "client_secret": None}
 
 def post_form(url, data):
-    return json.load(urllib.request.urlopen(urllib.request.Request(url, urllib.parse.urlencode(data).encode())))
+    data = {k: v for k, v in data.items() if v is not None}
+    h = {}
+    if "client_secret" not in data and "oauth2.googleapis.com" in url:
+        h["Authorization"] = "Basic cHJveHk6aW5qZWN0ZWQ="   # placeholder; the proxy replaces it with the real one
+    req = urllib.request.Request(url, urllib.parse.urlencode(data).encode(), headers=h)
+    try: return json.load(urllib.request.urlopen(req))
+    except urllib.error.HTTPError as e:
+        body = e.read().decode(errors="replace")
+        try: return {"_status": e.code, **json.loads(body)}
+        except ValueError: return {"_status": e.code, "error": body[:300]}
+
+DEVICE_SCOPES = ["https://www.googleapis.com/auth/youtube", "https://www.googleapis.com/auth/yt-analytics.readonly"]
+
+def auth_device():
+    """Sign in from any phone/computer: open google.com/device and type the code. Nothing is pasted back."""
+    c = client()
+    for scopes in (DEVICE_SCOPES, DEVICE_SCOPES[:1]):       # Analytics may not be allowed on the device flow
+        d = post_form("https://oauth2.googleapis.com/device/code", {"client_id": c["client_id"], "scope": " ".join(scopes)})
+        if "device_code" in d: break
+        print("device/code refused:", d.get("error"), d.get("error_description", ""), file=sys.stderr)
+    else: sys.exit(1)
+    print(f"\n  Open {d['verification_url']}  and enter code:  {d['user_code']}\n  (scopes: {' '.join(s.rsplit('/',1)[1] for s in scopes)})", flush=True)
+    wait, end = d.get("interval", 5), time.time() + d.get("expires_in", 1800)
+    while time.time() < end:
+        time.sleep(wait)
+        t = post_form("https://oauth2.googleapis.com/token", {"client_id": c["client_id"], "client_secret": c["client_secret"],
+                      "device_code": d["device_code"], "grant_type": "urn:ietf:params:oauth:grant-type:device_code"})
+        if "refresh_token" in t:
+            os.makedirs(CFG, exist_ok=True); json.dump(t, open(TOKEN, "w")); os.chmod(TOKEN, 0o600)
+            print("Connected. Saved", TOKEN); return
+        if t.get("error") == "slow_down": wait += 5
+        elif t.get("error") != "authorization_pending": sys.exit(f"auth failed: {t}")
+    sys.exit("code expired - run auth --device again")
 
 def auth():
     c = client(); port = 8765; redirect = f"http://127.0.0.1:{port}/"; got = {}
@@ -47,10 +95,14 @@ def auth():
                     "redirect_uri": redirect, "grant_type": "authorization_code"})
     os.makedirs(CFG, exist_ok=True); json.dump(tok, open(TOKEN, "w")); os.chmod(TOKEN, 0o600); print("Saved", TOKEN)
 
+_tok = {}
 def access_token():
+    if _tok.get("exp", 0) > time.time() + 60: return _tok["at"]
     c, t = client(), json.load(open(TOKEN))
-    return post_form("https://oauth2.googleapis.com/token", {"client_id": c["client_id"], "client_secret": c["client_secret"],
-                     "refresh_token": t["refresh_token"], "grant_type": "refresh_token"})["access_token"]
+    r = post_form("https://oauth2.googleapis.com/token", {"client_id": c["client_id"], "client_secret": c["client_secret"],
+                  "refresh_token": t["refresh_token"], "grant_type": "refresh_token"})
+    if "access_token" not in r: sys.exit(f"token refresh failed: {r}  (run auth --device again)")
+    _tok.update(at=r["access_token"], exp=time.time() + r.get("expires_in", 3600)); return _tok["at"]
 
 def api(url, params=None, body=None, method=None, headers=None):
     if params: url += "?" + urllib.parse.urlencode(params)
@@ -108,14 +160,14 @@ def hours(a):
 
 def main():
     ap = argparse.ArgumentParser(); sp = ap.add_subparsers(dest="cmd", required=True)
-    sp.add_parser("auth")
+    ap_auth = sp.add_parser("auth"); ap_auth.add_argument("--device", action="store_true", help="code-on-google.com/device sign-in (cloud sessions)")
     u = sp.add_parser("upload"); u.add_argument("file"); u.add_argument("--title", required=True); u.add_argument("--description-file")
     u.add_argument("--tags"); u.add_argument("--privacy", default="private", choices=["private", "unlisted", "public"]); u.add_argument("--publish-at")
     s = sp.add_parser("stats"); s.add_argument("--last", type=int, default=20)
     r = sp.add_parser("retention"); r.add_argument("video"); r.add_argument("-o", "--out", default="retention.csv")
     h = sp.add_parser("hours"); h.add_argument("--days", type=int, default=28)
     a = ap.parse_args()
-    {"auth": lambda: auth(), "upload": lambda: upload(a), "stats": lambda: stats(a), "retention": lambda: retention(a), "hours": lambda: hours(a)}[a.cmd]()
+    {"auth": lambda: auth_device() if a.device else auth(), "upload": lambda: upload(a), "stats": lambda: stats(a), "retention": lambda: retention(a), "hours": lambda: hours(a)}[a.cmd]()
 
 if __name__ == "__main__":
     main()
