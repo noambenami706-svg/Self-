@@ -5,6 +5,10 @@ description: Write, storyboard and render ~60s vertical YouTube Shorts in the "q
 
 # Viral explainer Shorts ("Quiet Genius" format)
 
+> Part of the **shorts-system** loop (research -> pick -> script -> package -> PRODUCE -> publish -> review).
+> This skill is the PRODUCE stage and the style bible. Read `shorts3d/channel.md` first.
+> Tools: `shorts3d/tools/` (research.py, hookcheck.py, youtube_api.py, vendor/title.py, vendor/retention.py).
+
 Built from a frame-by-frame study of 15 top Shorts on a reference channel in this genre
 (0.37M–33.9M views each, 30 frames per video, plus full transcripts). The analysis notes are in
 `shorts-studio/ANALYSIS.md`. The render pipeline is in `shorts-studio/`.

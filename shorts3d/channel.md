@@ -1,0 +1,53 @@
+# Channel file: Quiet Genius
+
+Every skill reads this first. It's the system's memory: update **Learnings** after every review and
+**Backlog** after every research run. (Structure adapted from youtube-agent-skill's voice.md, MIT.)
+
+## Who we are talking to
+One person: an English-speaking 16-35 year old scrolling Shorts at night, who loves "wait, WHAT?" true
+stories but leaves in 2 seconds if the first line doesn't open a question. They don't care about dates;
+they care about the trick and who got fooled.
+
+## The narrator (voice)
+- Warm, fast, a little amused storyteller. Talks like he's telling a friend, not reading a documentary.
+- ElevenLabs voice "Brian" (`nPczCjzI2devNBz1zQrb`), speed 1.08, stability 0.38, style 0.35.
+- Signature moves: "You see," to open the stakes and again at the reveal; one sarcastic quoted line;
+  ending on the payoff word with no outro.
+
+## Words we never use
+"Did you know", "in this video", "today we", "insane", "crazy", "mind-blowing", "let's dive in",
+"smash that like", "subscribe", "you won't believe".
+
+## What we will not claim
+- No invented numbers, names, dates or quotes. Two sources per fact; disputed details are hedged.
+- Dialogue lines are dramatized and short; they never put words in a real living person's mouth that
+  could defame them.
+- No real people's faces or likeness: everyone is a round-head character.
+
+## Format
+- 50-65 seconds, 1080x1920, 30fps, 22-26 shots (~2.2s each), one-word pop captions.
+- 3D low-poly worlds (Three.js) + flat round-head characters, close-ups on flat radial colors for quotes.
+- Voice ElevenLabs + light plucky music bed + whoosh on cuts + impact on payoffs.
+- Description line 2 always: `Voice: elevenlabs.io` (free plan).
+
+## Posting
+- Slot (hypothesis until day 14): daily around 12:00-15:00 ET (19:00-22:00 Israel).
+- Replace with Studio's "When your viewers are on YouTube" after 14 days.
+
+## Backlog (ranked)
+1. The Lufthansa heist: $5.8M, and the boss who got rid of everyone who knew. *(needs dark-tone handling)*
+2. The Banco Central tunnel in Fortaleza, Brazil (2005): a fake landscaping company, a 78 m tunnel, 3.5 tons of cash.
+3. Han van Meegeren: the forger who sold a fake Vermeer to Göring and proved it by painting another one in jail.
+4. Ponzi's postal coupons: the real trick behind the word "Ponzi".
+5. The Great Brink's robbery (1950): 11 men, 2 years of rehearsing in the vault at night.
+6. D.B. Cooper: the man who hijacked a plane in a suit and jumped out with the ransom (unsolved = loop ending).
+7. The Isabella Stewart Gardner theft: two "police officers" who were not.
+8. The Hatton Garden heist: pensioners with a diamond drill.
+(Verify every fact before scripting; research.py results get appended here.)
+
+## Learnings (dated, newest first)
+- 2026-12-12: Built from 15 reference Shorts: every hit opens on a person doing a physical, absurd thing,
+  delays the "why" to ~70%, and lands the payoff on the last word. The top 6 (11M+) all have a visible loser.
+- 2026-12-12: youtube-agent-skill's hookscore is miscalibrated for story hooks (scored all 15 hits WEAK,
+  corr. -0.19). Use tools/hookcheck.py + judgement instead.
+- 2026-12-12: The channel should rank competitors by multiple of their own median, never by raw views.
