@@ -109,3 +109,15 @@ golf balls have dimples; why mirrors in elevators reduce complaints; why trains 
 - Pinned comment: an argument starter ("Would you have trusted him?").
 - Make the thumbnail frame (Shorts cover) the most absurd image of the hook.
 - Never reuse another channel's characters, names, art or voice. This format is a genre; the art and stories here are original.
+
+## Hard rules from the frame-by-frame reference (shorts3d/reference/railroad_breakdown.md)
+1. Frame 1 shows the hero DOING the weird action, big in frame, with visible danger.
+2. Stakes and mockery live in the world: signs, newspapers, crowds - no floating labels.
+3. Every story has a mocker (boss/rival) who says one quotable insult, twice (beat 2 and right before the turn).
+4. Show the rival winning and enjoying it (luxury, tea, umbrella) so the fall feels earned.
+5. Give the hero's "failure" a funny name/sound the public repeats.
+6. Make the hidden mechanism visible: colour ramps, macro close-ups, everyday measuring objects (coin, paper).
+7. Characters 40-70% of frame height in most shots; reactions = face colour + particles on the exact word.
+8. Bright saturated daylight worlds, complementary palette, textured surfaces. No dark empty rooms.
+9. Mix long moving shots (3-7 s fly-throughs) with fast cuts; not one cut per word.
+10. Spectacle lands on the last word, then hard-cut to frame 1 so the video loops.
