@@ -37,18 +37,28 @@ def main():
     ap.add_argument("--per-query", type=int, default=30); ap.add_argument("--per-channel", type=int, default=12)
     ap.add_argument("--top-channels", type=int, default=5, help="channels from search to fetch medians for")
     ap.add_argument("--min", type=float, default=0); ap.add_argument("-o", "--out")
-    ap.add_argument("--min-median", type=int, default=20000, help="ignore channels whose median Short is below this")
+    ap.add_argument("--hits", action="store_true", help="skip channel medians: just rank on-topic search-hit Shorts by raw views")
+    ap.add_argument("--min-median", type=int, default=5000, help="ignore channels whose median Short is below this")
     a = ap.parse_args()
     channels = list(a.channel)
     if a.query:
-        GENERIC = {"shorts", "short", "true", "story", "stories", "animated", "animation", "the", "in", "of", "a", "history", "explained"}
-        best = defaultdict(int)
+        GENERIC = {"shorts", "short", "true", "story", "stories", "animated", "animation", "the", "in", "of", "a", "history", "explained",
+                   "why", "did", "they", "how", "man", "genius", "what", "this", "is"}
+        best = defaultdict(int); hits = {}
         for q in a.query:
             keys = [w for w in re.findall(r"[a-z]+", q.lower()) if w not in GENERIC] or [q.lower()]
             for e in search(q, a.per_query):
                 t = (e.get("title") or "").lower()
-                if e.get("channel_url") and any(k in t for k in keys):   # relevance: the title must be on-topic
+                if e.get("channel_url") and any(re.search(rf"\b{k}", t) for k in keys):   # relevance: the title must be on-topic
                     best[e["channel_url"]] += e.get("view_count") or 0
+                    hits[e.get("id")] = {"channel": e.get("channel"), "title": e.get("title"), "views": e.get("view_count") or 0,
+                                         "url": e.get("url"), "query": q, "formula": formula(e.get("title") or "")}
+        if a.hits:
+            rows = sorted(hits.values(), key=lambda r: -r["views"])
+            if a.out: json.dump(rows, open(a.out, "w"), indent=1)
+            for r in rows[:30]:
+                print(f"{r['views']:>11,}  {str(r['channel'])[:22]:<22} {r['title']}  [{r['formula']}]")
+            return
         channels += [c for c, _ in sorted(best.items(), key=lambda x: -x[1])[: a.top_channels]]
     rows = []
     for c in dict.fromkeys(channels):

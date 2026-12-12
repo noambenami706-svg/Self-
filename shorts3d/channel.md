@@ -46,6 +46,14 @@ they care about the trick and who got fooled.
 (Verify every fact before scripting; research.py results get appended here.)
 
 ## Learnings (dated, newest first)
+
+- 2026-12-12 - Niche scan (research.py --hits, 7 heist/con queries, ~350 results). Big views in "heist" search go to
+  real CCTV thief clips (0.5-0.7M) and comedy sketches, not to story Shorts. Animated story Shorts on our exact topics
+  (Eiffel Tower con, £14M retiree heist, fake heiress) exist but sit at 0-25 views: small, new faceless channels.
+  Read: the format is under-supplied, so packaging and production quality decide it; nobody owns it yet.
+  Caveat: yt-dlp search from the sandbox favors fresh uploads, so this is weak evidence. Re-check with
+  `research.py --channel <url>` on any competitor that breaks 50k, and trust our own Studio numbers over this.
+  Implication: lead with a CCTV-style "caught on camera" visual beat in the first 2 s (borrow what wins search).
 - 2026-12-12: Built from 15 reference Shorts: every hit opens on a person doing a physical, absurd thing,
   delays the "why" to ~70%, and lands the payoff on the last word. The top 6 (11M+) all have a visible loser.
 - 2026-12-12: youtube-agent-skill's hookscore is miscalibrated for story hooks (scored all 15 hits WEAK,
