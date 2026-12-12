@@ -9,6 +9,6 @@ const browserExecutable = "/opt/pw-browsers/chromium_headless_shell-1243/chrome-
 const opts = { serveUrl, browserExecutable, chromiumOptions: { gl: "swangle" }, inputProps: { story: id } };
 const composition = await selectComposition({ ...opts, id });
 for (const f of (process.env.FRAMES || "").split(",").map(Number)) {
-  await renderStill({ ...opts, composition, frame: f, output: `${out}/${String(f).padStart(5, "0")}.png`, scale: 0.25 });
+  await renderStill({ ...opts, composition, frame: f, output: `${out}/${String(f).padStart(5, "0")}.png`, scale: Number(process.env.SCALE || 0.25) });
 }
 console.log("stills done");
