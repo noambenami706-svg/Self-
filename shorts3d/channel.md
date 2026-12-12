@@ -1,7 +1,13 @@
-# Channel file: Quiet Genius
+# Channel file: HEISTORY
 
 Every skill reads this first. It's the system's memory: update **Learnings** after every review and
 **Backlog** after every research run. (Structure adapted from youtube-agent-skill's voice.md, MIT.)
+
+## Brand
+- Name **HEISTORY** (heist + history). Handle @Heistory, else @HeistoryShorts.
+- 3 colors only: ink `#0E0E10`, signal yellow `#FFD21F`, white. Font: Inter Black. The pun word HEIST is yellow.
+- Mark: the smug thief face (round head, beanie, half-lid eyes, side smirk). Assets: `make_brand.py` -> `channel/`.
+- In videos: captions white with yellow on the key word; end card none (loop instead).
 
 ## Who we are talking to
 One person: an English-speaking 16-35 year old scrolling Shorts at night, who loves "wait, WHAT?" true
