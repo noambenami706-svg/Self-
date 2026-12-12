@@ -126,3 +126,7 @@ golf balls have dimples; why mirrors in elevators reduce complaints; why trains 
 13. Before the payoff, explain the mechanism with an everyday analogy shot (car on a hairpin at 5 vs 60), then a clean shot with a glow trail on the critical spot.
 14. Night = moonlit blue with stars, string lights and rim light. Never a black empty room.
 15. Final shot: the spectacle behind, the hero's reaction in the foreground, then cut to frame 1.
+16. Costume = role (chef hat, captain bicorne, pirate bandana). The hero's job explains why he has the weird tool.
+17. The hero says ONE calm, cryptic line ("Trust the oil."); the mocker and the enemy get the loud lines.
+18. The explainer opens with a question to the viewer ("Ever blown on a bowl of soup?"), uses a household object in macro, and match-dissolves back to the story.
+19. Toon look: black outlines + cel shading on props, water and smoke; cartoon explosions, never realistic fire.
