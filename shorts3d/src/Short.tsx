@@ -22,7 +22,7 @@ export const resolveStarts = (shots: StoryShot[], words: Word[], fps: number, to
 };
 
 let fontLoaded = false;
-const useFont = () => {
+export const useFont = () => {
   if (fontLoaded) return;
   const h = delayRender("font");
   const ff = new FontFace("InterBlack", `url(${staticFile("fonts/Inter-Black.otf")})`);
@@ -45,7 +45,7 @@ const Caption: React.FC<{ words: Word[]; top: boolean }> = ({ words, top }) => {
   );
 };
 
-const useSpritesReady = () => {
+export const useSpritesReady = () => {
   const [ready, setReady] = React.useState(false);
   const [handle] = React.useState(() => delayRender("sprites"));
   React.useEffect(() => { preloadSprites().then(() => { setReady(true); continueRender(handle); }); }, [handle]);

@@ -3,6 +3,7 @@ import { Composition, staticFile } from "remotion";
 import { makeShort, ShortProps } from "./Short";
 import eiffel from "./stories/eiffel";
 import antwerp from "./stories/antwerp";
+import { Banner, Profile } from "./ChannelArt";
 
 const stories = [eiffel, antwerp];
 const meta = async ({ props }: { props: ShortProps }) => {
@@ -16,5 +17,7 @@ export const Root = () => (
       <Composition key={s.id} id={s.id} component={makeShort(s)} durationInFrames={1800} fps={30} width={1080} height={1920}
         defaultProps={{ story: s.id, words: [], total: 1800 } as ShortProps} calculateMetadata={meta as any} />
     ))}
+    <Composition id="profile" component={Profile as any} durationInFrames={1} fps={30} width={800} height={800} defaultProps={{ title: "Clean Getaway", tagline: "" }} />
+    <Composition id="banner" component={Banner as any} durationInFrames={1} fps={30} width={2560} height={1440} defaultProps={{ title: "Clean Getaway", tagline: "true heists. genius tricks. one minute." }} />
   </>
 );
