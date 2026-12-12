@@ -14,7 +14,8 @@ type ShotCtx = { f: number; dur: number; p: number; t: number; cam: V3 };
 export const Shot = createContext<ShotCtx>({ f: 0, dur: 1, p: 0, t: 0, cam: [0, 0, 10] });
 export const useShot = () => useContext(Shot);
 
-export type CamSpec = { from: V3; to?: V3; look: V3; lookTo?: V3; fov?: number; shake?: number; orbit?: number };
+export type CamSpec = { from: V3; to?: V3; look: V3; lookTo?: V3; fov?: number; fovTo?: number; shake?: number; orbit?: number; path?: V3[]; lookPath?: V3[]; ease?: "inout" | "out" | "in" | "linear"; hand?: number };
+const crPath = (pts: V3[], k: number): V3 => { const c = new THREE.CatmullRomCurve3(pts.map((q) => new THREE.Vector3(...q)), false, "centripetal"); const v = c.getPoint(Math.max(0, Math.min(1, k))); return [v.x, v.y, v.z]; };
 
 const CamApply: React.FC<{ pos: V3; look: V3; fov: number }> = ({ pos, look, fov }) => {
   const { camera } = useThree();
@@ -25,18 +26,21 @@ const CamApply: React.FC<{ pos: V3; look: V3; fov: number }> = ({ pos, look, fov
 
 export const ShotScene: React.FC<{ dur: number; cam: CamSpec; children: React.ReactNode; sky?: [string, string]; fog?: [string, number, number] }> = ({ dur, cam, children, sky, fog }) => {
   const f = useCurrentFrame(); const { fps } = useVideoConfig();
-  const p = Math.min(1, f / Math.max(1, dur)); const e = ease(p) * 0.85 + p * 0.15;
-  let pos = lerp3(cam.from, cam.to ?? cam.from, e);
+  const p = Math.min(1, f / Math.max(1, dur));
+  const e = cam.ease === "linear" ? p : cam.ease === "out" ? 1 - Math.pow(1 - p, 3) : cam.ease === "in" ? p * p * p : ease(p) * 0.85 + p * 0.15;
+  let pos = cam.path ? crPath([cam.from, ...cam.path], e) : lerp3(cam.from, cam.to ?? cam.from, e);
   if (cam.orbit) {
     const a = cam.orbit * (e - 0.5); const dx = pos[0] - cam.look[0], dz = pos[2] - cam.look[2];
     pos = [cam.look[0] + dx * Math.cos(a) - dz * Math.sin(a), pos[1], cam.look[2] + dx * Math.sin(a) + dz * Math.cos(a)];
   }
   const t = f / fps;
-  if (cam.shake) pos = [pos[0] + Math.sin(t * 61) * cam.shake, pos[1] + Math.cos(t * 47) * cam.shake, pos[2]];
-  const look = lerp3(cam.look, cam.lookTo ?? cam.look, e);
+  if (cam.shake) pos = [pos[0] + Math.sin(t * 61) * cam.shake * Math.max(0, 1 - p * 1.5), pos[1] + Math.cos(t * 47) * cam.shake * Math.max(0, 1 - p * 1.5), pos[2]];
+  const hd = cam.hand ?? 0.02; pos = [pos[0] + Math.sin(t * 0.9) * hd, pos[1] + Math.sin(t * 1.3 + 1) * hd * 0.6, pos[2]];
+  const look = cam.lookPath ? crPath([cam.look, ...cam.lookPath], e) : lerp3(cam.look, cam.lookTo ?? cam.look, e);
+  const fovNow = lerp(cam.fov ?? 42, cam.fovTo ?? cam.fov ?? 42, e);
   return (
     <Shot.Provider value={{ f, dur, p, t, cam: pos }}>
-      <CamApply pos={pos} look={look} fov={cam.fov ?? 42} />
+      <CamApply pos={pos} look={look} fov={fovNow} />
       {sky && <Sky top={sky[0]} bottom={sky[1]} />}
       {fog && <fog attach="fog" args={fog} />}
       {children}

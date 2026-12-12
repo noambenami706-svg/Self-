@@ -176,70 +176,102 @@ const faceTex = (expr: Face, talk: boolean, blink: boolean, stache: string | und
   });
 
 export type Hat = "none" | "beret" | "police" | "officer" | "helmet" | "bowler" | "judge";
-export type Pose = { la?: number; ra?: number; laz?: number; raz?: number }; // arm angles (radians from hanging down, forward / sideways)
+export type Pose = { la?: number; ra?: number; laz?: number; raz?: number; le?: number; re?: number }; // arm angles: forward / sideways / elbow bend
+/** A keyframe, in shot-local frames. Values hold until the next key; numbers blend over `blend` frames with a little overshoot. */
+export type Key = { f: number; pose?: Pose; face?: Face; ry?: number; head?: number; p?: V3; lean?: number; hop?: number; talk?: boolean; blend?: number };
 export type CharSpec = {
   p: V3; ry?: number; s?: number; body?: string; body2?: string; hat?: Hat; hatC?: string; face?: Face; talk?: boolean; stache?: string;
   glasses?: boolean; red?: boolean; fat?: number; tall?: number; pose?: Pose; hold?: React.ReactNode; holdL?: React.ReactNode; walk?: number; sweat?: boolean; seed?: number; hair?: string;
+  keys?: Key[]; stroke?: "l" | "r"; head?: number; lean?: number; fidget?: number;
 };
-/** Rick-style character: white round head with drawn face, costume torso, thin ink limbs. ~2.1 units tall at s=1. */
-export const Char3: React.FC<CharSpec> = ({ p, ry = 0, s = 1, body = "#2d3e75", body2, hat = "none", hatC = "#1d2340", face = "neutral", talk, stache, glasses, red, fat = 1, tall = 1, pose = {}, hold, holdL, walk = 0, sweat, seed = 0, hair }) => {
-  const { t } = useShot();
+const backOut = (x: number) => { x = Math.max(0, Math.min(1, x)); const c = 1.9; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+type St = { pose: Required<Pose>; ry: number; head: number; p: V3; lean: number; face: Face; talk: boolean };
+const mix = (a: St, b: St, k: number): St => {
+  const L = (x: number, y: number) => x + (y - x) * k;
+  const pose = {} as Required<Pose>; for (const n of Object.keys(a.pose) as (keyof Pose)[]) pose[n] = L(a.pose[n], b.pose[n]);
+  return { pose, ry: L(a.ry, b.ry), head: L(a.head, b.head), p: [L(a.p[0], b.p[0]), L(a.p[1], b.p[1]), L(a.p[2], b.p[2])], lean: L(a.lean, b.lean), face: k > 0.15 ? b.face : a.face, talk: b.talk };
+};
+const resolve = (base: St, keys: Key[] | undefined, f: number): { st: St; hop: number } => {
+  if (!keys || !keys.length) return { st: base, hop: 0 };
+  const ks = [...keys].sort((x, y) => x.f - y.f); let prev = base, cur = base, hop = 0;
+  for (const k of ks) {
+    if (k.f > f) break;
+    prev = cur;
+    cur = { pose: { ...cur.pose, ...(k.pose ?? {}) } as Required<Pose>, ry: k.ry ?? cur.ry, head: k.head ?? cur.head, p: k.p ?? cur.p, lean: k.lean ?? cur.lean, face: k.face ?? cur.face, talk: k.talk ?? cur.talk };
+    const dt = f - k.f; const bl = k.blend ?? 6;
+    if (dt < bl) cur = mix(prev, cur, backOut(dt / bl));
+    if (k.hop) { const hk = dt / 9; if (hk < 1) hop = Math.sin(hk * Math.PI) * k.hop; }
+  }
+  return { st: cur, hop };
+};
+
+/** Rick-style character: white round head with drawn face, costume torso, thin ink limbs with elbows. ~2.1 units tall at s=1. */
+export const Char3: React.FC<CharSpec> = ({ p, ry = 0, s = 1, body = "#2d3e75", body2, hat = "none", hatC = "#1d2340", face = "neutral", talk = false, stache, glasses, red, fat = 1, tall = 1, pose = {}, hold, holdL, walk = 0, sweat, seed = 0, hair, keys, stroke, head = 0, lean = 0, fidget = 1 }) => {
+  const { t, f } = useShot();
+  const base: St = { pose: { la: 0.15, ra: 0.15, laz: 0.18, raz: 0.18, le: 0.35, re: 0.35, ...pose }, ry, head, p, lean, face, talk };
+  const { st, hop } = resolve(base, keys, f);
+  const P = st.pose;
   const blink = (t * 1.0 + seed * 0.37) % 3.1 < 0.11;
-  const mouthOpen = talk ? Math.sin(t * 22 + seed) > -0.1 : false;
-  const ftex = faceTex(face, mouthOpen, blink, stache, !!glasses, !!red);
+  const mouthOpen = st.talk ? Math.sin(t * 22 + seed) > -0.1 : false;
+  const ftex = faceTex(st.face, mouthOpen, blink, stache, !!glasses, !!red);
   const legL = 0.62 * tall, torsoH = 0.72 * tall, tw = 0.29 * fat;
   const hipY = legL, shY = legL + torsoH * 0.85, headY = legL + torsoH + 0.42;
   const sw = walk ? Math.sin(t * 9 + seed) * 0.5 : 0;
-  const bob = walk ? Math.abs(Math.sin(t * 9 + seed)) * 0.05 : Math.sin(t * 2.5 + seed) * 0.012;
-  const arm = (side: 1 | -1, a: number, az: number, item?: React.ReactNode) => {
-    const len = 0.62 * tall; const sx = side * (tw + 0.03);
+  const bob = walk ? Math.abs(Math.sin(t * 9 + seed)) * 0.05 : Math.sin(t * 2.5 + seed) * 0.012 * fidget;
+  // idle life: arms sway, head drifts; a painting stroke on one arm
+  const sway = (k: number) => Math.sin(t * 1.7 + seed * 2 + k) * 0.05 * fidget;
+  const strokeA = Math.sin(t * 7 + seed) * 0.22, strokeZ = Math.cos(t * 7 + seed) * 0.12;
+  const arm = (side: 1 | -1, a: number, az: number, el: number, item?: React.ReactNode) => {
+    const len = 0.34 * tall; const sx = side * (tw + 0.03);
     const dir = new THREE.Vector3(side * Math.sin(az), -Math.cos(a) * Math.cos(az), Math.sin(a) * Math.cos(az)).normalize();
-    const hand: V3 = [sx + dir.x * len, shY + dir.y * len, dir.z * len];
+    const elbow = new THREE.Vector3(sx, shY, 0).addScaledVector(dir, len);
+    const fore = dir.clone().applyAxisAngle(new THREE.Vector3(1, 0, 0).applyAxisAngle(new THREE.Vector3(0, 1, 0), side * az * 0.5), -el).normalize();
+    const hand = elbow.clone().addScaledVector(fore, len);
+    const e: V3 = [elbow.x, elbow.y, elbow.z], h: V3 = [hand.x, hand.y, hand.z];
     return <group>
-      <Stick a={[sx, shY, 0]} b={hand} w={0.03} />
-      <mesh position={hand} material={INKF}><sphereGeometry args={[0.055, 10, 8]} /></mesh>
-      {item && <group position={hand}>{item}</group>}
+      <Stick a={[sx, shY, 0]} b={e} w={0.03} /><Stick a={e} b={h} w={0.03} />
+      <mesh position={e} material={INKF}><sphereGeometry args={[0.03, 8, 6]} /></mesh>
+      <mesh position={h} material={INKF}><sphereGeometry args={[0.055, 10, 8]} /></mesh>
+      {item && <group position={h}>{item}</group>}
     </group>;
   };
+  const sq = hop > 0 ? 1 + hop * 0.25 : 1;
   return (
-    <group position={[p[0], p[1] + bob, p[2]]} rotation={[0, ry, 0]} scale={s}>
-      {/* shadow blob */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.01 - bob, 0]}><circleGeometry args={[0.45 * fat, 24]} /><meshBasicMaterial color="#000" transparent opacity={0.22} depthWrite={false} /></mesh>
-      {/* legs */}
+    <group position={[st.p[0], st.p[1] + bob + hop, st.p[2]]} rotation={[0, st.ry, 0]} scale={[s / Math.sqrt(sq), s * sq, s / Math.sqrt(sq)]}>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.01 - bob - hop, 0]}><circleGeometry args={[0.45 * fat, 24]} /><meshBasicMaterial color="#000" transparent opacity={0.22} depthWrite={false} /></mesh>
       <Stick a={[-0.12 * fat, hipY, 0]} b={[-0.14 * fat, 0.04, sw * 0.25]} w={0.032} />
       <Stick a={[0.12 * fat, hipY, 0]} b={[0.14 * fat, 0.04, -sw * 0.25]} w={0.032} />
       <TBall p={[-0.15 * fat, 0.04, 0.05 + sw * 0.25]} r={0.07} c="#15131a" s={[1, 0.6, 1.6]} line={0} />
       <TBall p={[0.15 * fat, 0.04, 0.05 - sw * 0.25]} r={0.07} c="#15131a" s={[1, 0.6, 1.6]} line={0} />
-      {/* torso: rounded capsule in costume colour */}
-      <T p={[0, hipY + torsoH * 0.5, 0]} c={body} s={[tw / 0.29, 1, 0.8 * Math.sqrt(fat)]} line={0.022}>
-        <capsuleGeometry args={[0.29, Math.max(0.01, torsoH - 0.5), 8, 18]} />
-      </T>
-      {body2 && <T p={[0, hipY + torsoH * 0.32, 0]} c={body2} s={[tw / 0.29 * 1.03, 0.4, 0.83 * Math.sqrt(fat)]} line={0.015}><capsuleGeometry args={[0.29, 0.05, 6, 18]} /></T>}
-      {/* arms */}
-      {arm(-1, (pose.la ?? 0.15) + (walk ? -sw * 0.6 : 0), pose.laz ?? 0.18, holdL)}
-      {arm(1, (pose.ra ?? 0.15) + (walk ? sw * 0.6 : 0), pose.raz ?? 0.18, hold)}
-      {/* head */}
-      <group position={[0, headY, 0]}>
-        <TBall p={[0, 0, 0]} r={0.46} c="#fbfbf7" line={0.028} />
-        <mesh renderOrder={2}>
-          <sphereGeometry args={[0.462, 40, 20, Math.PI / 2 - Math.PI * 0.42, Math.PI * 0.84, Math.PI * 0.18, Math.PI * 0.52]} />
-          <meshBasicMaterial map={ftex} transparent depthWrite={false} toneMapped={false} />
-        </mesh>
-        {hair && <TBall p={[0, 0.18, -0.06]} r={0.44} c={hair} s={[1.06, 0.72, 1.05]} line={0.02} />}
-        {hat === "beret" && <T p={[0.06, 0.36, -0.02]} r={[0.05, 0, -0.22]} c={hatC} s={[1.15, 0.32, 1.1]}><sphereGeometry args={[0.42, 24, 14]} /></T>}
-        {hat === "beret" && <TCyl p={[0.06, 0.5, 0]} rt={0.02} h={0.08} c={hatC} line={0.01} />}
-        {(hat === "police" || hat === "officer") && <>
-          <TCyl p={[0, 0.38, 0]} rt={0.4} rb={0.36} h={0.2} c={hatC} />
-          <TCyl p={[0, 0.5, 0.02]} rt={hat === "officer" ? 0.56 : 0.47} rb={0.44} h={0.08} c={hatC} r={[hat === "officer" ? -0.12 : 0, 0, 0]} />
-          <T p={[0, 0.3, 0.36]} r={[-0.35, 0, 0]} c="#15131a" s={[1, 0.18, 0.7]} line={0.01}><sphereGeometry args={[0.28, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2]} /></T>
-          <TBall p={[0, 0.42, 0.42]} r={0.05} c="#f3c43a" line={0.01} emissive="#7a5a00" ei={0.4} />
-          {hat === "officer" && <TCyl p={[0, 0.33, 0.01]} rt={0.405} h={0.05} c="#f3c43a" line={0} />}
-        </>}
-        {hat === "helmet" && <T p={[0, 0.12, 0]} c={hatC} s={[1.08, 0.9, 1.08]}><sphereGeometry args={[0.47, 24, 14, 0, Math.PI * 2, 0, Math.PI / 2]} /></T>}
-        {hat === "bowler" && <><TBall p={[0, 0.34, 0]} r={0.3} c={hatC} s={[1, 0.8, 1]} /><TCyl p={[0, 0.3, 0]} rt={0.48} h={0.04} c={hatC} /></>}
-        {hat === "judge" && <TBall p={[0, 0.05, -0.08]} r={0.52} c="#f1f1ee" s={[1.08, 1.05, 1]} />}
-        {sweat && <TBall p={[0.38, 0.22 - ((t * 0.6) % 0.4), 0.28]} r={0.06} c="#7fd0ff" s={[0.8, 1.3, 0.8]} line={0.012} />}
-      </group>
+      <group position={[0, hipY, 0]} rotation={[st.lean, 0, 0]}><group position={[0, -hipY, 0]}>
+        <T p={[0, hipY + torsoH * 0.5, 0]} c={body} s={[tw / 0.29, 1, 0.8 * Math.sqrt(fat)]} line={0.022}>
+          <capsuleGeometry args={[0.29, Math.max(0.01, torsoH - 0.5), 8, 18]} />
+        </T>
+        {body2 && <T p={[0, hipY + torsoH * 0.32, 0]} c={body2} s={[tw / 0.29 * 1.03, 0.4, 0.83 * Math.sqrt(fat)]} line={0.015}><capsuleGeometry args={[0.29, 0.05, 6, 18]} /></T>}
+        {arm(-1, P.la + sway(0) + (walk ? -sw * 0.6 : 0) + (stroke === "l" ? strokeA : 0), P.laz + (stroke === "l" ? strokeZ : 0), P.le, holdL)}
+        {arm(1, P.ra + sway(1) + (walk ? sw * 0.6 : 0) + (stroke === "r" ? strokeA : 0), P.raz + (stroke === "r" ? strokeZ : 0), P.re, hold)}
+        <group position={[0, headY, 0]} rotation={[Math.sin(t * 1.3 + seed) * 0.03 * fidget + (stroke ? Math.sin(t * 7 + seed) * 0.03 : 0), st.head + Math.sin(t * 0.9 + seed) * 0.06 * fidget, Math.sin(t * 1.1 + seed) * 0.03 * fidget]}>
+          <TBall p={[0, 0, 0]} r={0.46} c="#fbfbf7" line={0.028} />
+          <mesh renderOrder={2}>
+            <sphereGeometry args={[0.462, 40, 20, Math.PI / 2 - Math.PI * 0.42, Math.PI * 0.84, Math.PI * 0.18, Math.PI * 0.52]} />
+            <meshBasicMaterial map={ftex} transparent depthWrite={false} toneMapped={false} />
+          </mesh>
+          {hair && <TBall p={[0, 0.18, -0.06]} r={0.44} c={hair} s={[1.06, 0.72, 1.05]} line={0.02} />}
+          {hat === "beret" && <T p={[0.06, 0.36, -0.02]} r={[0.05, 0, -0.22]} c={hatC} s={[1.15, 0.32, 1.1]}><sphereGeometry args={[0.42, 24, 14]} /></T>}
+          {hat === "beret" && <TCyl p={[0.06, 0.5, 0]} rt={0.02} h={0.08} c={hatC} line={0.01} />}
+          {(hat === "police" || hat === "officer") && <>
+            <TCyl p={[0, 0.38, 0]} rt={0.4} rb={0.36} h={0.2} c={hatC} />
+            <TCyl p={[0, 0.5, 0.02]} rt={hat === "officer" ? 0.56 : 0.47} rb={0.44} h={0.08} c={hatC} r={[hat === "officer" ? -0.12 : 0, 0, 0]} />
+            <T p={[0, 0.3, 0.36]} r={[-0.35, 0, 0]} c="#15131a" s={[1, 0.18, 0.7]} line={0.01}><sphereGeometry args={[0.28, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2]} /></T>
+            <TBall p={[0, 0.42, 0.42]} r={0.05} c="#f3c43a" line={0.01} emissive="#7a5a00" ei={0.4} />
+            {hat === "officer" && <TCyl p={[0, 0.33, 0.01]} rt={0.405} h={0.05} c="#f3c43a" line={0} />}
+          </>}
+          {hat === "helmet" && <T p={[0, 0.12, 0]} c={hatC} s={[1.08, 0.9, 1.08]}><sphereGeometry args={[0.47, 24, 14, 0, Math.PI * 2, 0, Math.PI / 2]} /></T>}
+          {hat === "bowler" && <><TBall p={[0, 0.34, 0]} r={0.3} c={hatC} s={[1, 0.8, 1]} /><TCyl p={[0, 0.3, 0]} rt={0.48} h={0.04} c={hatC} /></>}
+          {hat === "judge" && <TBall p={[0, 0.05, -0.08]} r={0.52} c="#f1f1ee" s={[1.08, 1.05, 1]} />}
+          {sweat && [0, 1].map((k) => { const ph = ((t * 0.9 + k * 0.5) % 1); return <TBall key={k} p={[(k ? -0.36 : 0.38), 0.25 - ph * 0.45, 0.28]} r={0.055 * (1 - ph * 0.4)} c="#7fd0ff" s={[0.8, 1.35, 0.8]} line={0.012} />; })}
+        </group>
+      </group></group>
     </group>
   );
 };

@@ -3,6 +3,7 @@ import * as THREE from "three";
 import { AbsoluteFill, Audio, Sequence, continueRender, delayRender, interpolate, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { ThreeCanvas } from "@remotion/three";
 import { preloadSprites } from "./kit";
+import { useAssetsReady } from "./assets";
 
 export type Word = [number, number, string];
 export type StoryShot = { cue: string; render: (dur: number) => React.ReactNode; flash?: boolean; capTop?: boolean; grade?: string };
@@ -54,7 +55,7 @@ export const useSpritesReady = () => {
 
 export const makeShort = (story: Story): React.FC<ShortProps> => ({ words, total }) => {
   useFont();
-  const ready = useSpritesReady();
+  const ready0 = useSpritesReady(); const ready1 = useAssetsReady(); const ready = ready0 && ready1;
   const { fps, width, height } = useVideoConfig(); const f = useCurrentFrame();
   const starts = resolveStarts(story.shots, words, fps, total);
   const si = Math.max(0, starts.findIndex((s, i) => f >= s && f < starts[i + 1]));
