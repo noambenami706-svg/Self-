@@ -77,6 +77,9 @@ def auth_device():
             print("Connected. Saved", TOKEN)
             try:
                 _, me = api("https://www.googleapis.com/youtube/v3/channels", {"part": "snippet,statistics", "mine": "true"})
+                if not me.get("items"):
+                    print("WARNING: this Google account has no YouTube channel. Create one at youtube.com/create_channel, "
+                          "or sign in again (auth --device) and pick the channel's Brand Account.")
                 for ch in me.get("items", []):
                     print(f"Channel: {ch['snippet']['title']}  ({ch['statistics'].get('subscriberCount','?')} subscribers)")
             except Exception as e: print("connected, but channel lookup failed:", e)
