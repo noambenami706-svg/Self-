@@ -49,30 +49,46 @@ Rules that keep retention high:
 - **Audio:** one warm, fast, conversational male narrator (storyteller tone, slight smile), light plucky music
   bed underneath, whooshes on cuts, impact SFX on the payoff.
 
-## 3. Production pipeline (in this repo)
+## 3. Production pipeline (default: Three.js + ElevenLabs + Remotion)
 
 ```
-shorts-studio/
-  engine.py                 # renderer: characters, scene helpers, captions, music, camera
-  preview.py                # one frame per shot into a contact sheet (QA in 1 second)
-  stories/<name>.py         # VOICE + SHOTS list (cue word -> draw function, zoom, shake, flash, capy)
-  make_channel_art.py       # avatar + banner
-  out/                      # final MP4s (1080x1920, 30fps, H.264/AAC)
+shorts3d/
+  scripts/<id>.txt          # the narration (150-175 words)
+  elevenlabs_voice.py       # ElevenLabs TTS + character alignment -> public/<id>/voice.mp3 + voice.words.json
+  make_sprites.py           # exports the round-head characters (roles x expressions x arms) as transparent PNGs
+  src/kit.tsx               # 3D kit: ShotScene camera rig (push-in, orbit, shake), Sky, Lights (soft shadows),
+                            #   Box/Cyl/Ball/Bar, Tree, Char (flat billboard character + contact shadow), Sparkles, Explosion
+  src/sets.tsx              # reusable sets: Eiffel Tower, Paris, hotel suite, train, vault, vault door, diamonds,
+                            #   keypad, spy cam, heat sensor, office tower, car, highway, forest, sandwich, newspaper, labels
+  src/Short.tsx             # Remotion composition: shot sequencing from cue words, whip-zoom cuts, flashes,
+                            #   one-word pop captions, vignette + color grade, voice + music + whoosh/impact SFX
+  src/stories/<id>.tsx      # the storyboard: [{ cue, render(dur) => <ShotScene ...>, flash?, capTop? }]
+  preview.mjs / preview_frames.mjs   # stills for QA (every N seconds, or FRAMES=...)
+  render.mjs                # final 1080x1920 30fps H.264 (~5-10 min per 60s video on 4 CPUs)
 ```
 
 Steps for a new video:
-1. **Pick the topic** with section 4 below and write the script with the 5-beat formula (150–175 words).
-2. **Voice + word timings** (edge-tts, through the session's proxy CA):
-   `python3 tools/tts.py script.txt en-US-AndrewMultilingualNeural +10% v3`, which writes `v3.mp3` and `v3.words.json`.
-   (tts.py patches `certifi.where` to `/root/.ccr/ca-bundle.crt` in the cloud sandbox.) Target duration 55–67s.
-3. **Storyboard**: one shot per sentence or clause, 20–28 shots. Each shot has a `cue` (the first words of the
-   clause it starts on), a `draw(img, d, lt, p, t)` function, and camera options.
-4. **Preview**: `python3 preview.py stories/x.py <workdir> sheet.jpg` and look at it. Fix composition before rendering.
-5. **Render**: `python3 engine.py stories/x.py <workdir> out/x.mp4` (~1–2 min per video).
-6. QA: extract 1 frame per 4s and view. Check captions are readable and characters are not cut off.
-7. Upload kit: title, description (2 lines + 3 hashtags), and pinned comment asking a question.
+1. Pick the topic (section 4) and write `scripts/<id>.txt` with the 5-beat formula.
+2. Voice: `python3 elevenlabs_voice.py <id>` (ElevenLabs key comes from the environment's network secret;
+   fallback for drafts: `python3 ../shorts-studio/tools/tts.py scripts/<id>.txt en-US-AndrewMultilingualNeural +8% public/<id>/voice`).
+3. Music bed: `music_bed()` from `shorts-studio/engine.py` -> `public/<id>/music.wav`.
+4. Storyboard `src/stories/<id>.tsx`: 22-26 shots, one per clause, ~2.2s each. Each `cue` = the first words of the
+   clause (resolved against the word timings). Mix wide establishing shots, character two-shots, prop macros,
+   and flat-color close-ups for every quoted line (`Closeup`, `capTop: true`, `flash: true`). Register it in `src/Root.tsx`.
+5. New roles/hats: add to `ROLES` in `make_sprites.py` (and a hat in `shorts-studio/engine.py`), re-run it.
+6. QA: `node preview.mjs <id> /tmp/x 2.2` and look at every still. Common bugs: the camera inside a wall or building
+   (pull back or raise the fov), scenes too dark (raise ambient light), characters clipped by ceilings or the frame edge.
+7. Render: `node render.mjs <id> out/<id>.mp4`, then spot-check frames with ffmpeg.
 
 ## 4. Topic finder (repeatable)
+
+**Best-performing niche so far: true heists and famous cons.** A near-perfect plan, one tiny human mistake or one
+genius twist, real names, places and numbers ($100M, 7,000 tons). Hook = the twist stated as a paradox
+("The biggest diamond heist in history was solved by a sandwich." / "He sold the Eiffel Tower to a scrap dealer,
+and got a bribe on top."). Backlog: the Lufthansa heist, the Banco Central tunnel in Fortaleza, the Isabella Stewart
+Gardner theft, Frank Abagnale's checks (and the doubts about his story), the Great Brink's robbery, the forger Han van Meegeren
+fooling the Nazis, D.B. Cooper, the Hatton Garden pensioners, Ponzi's postal coupons. Verify every fact.
+
 
 A good topic = **an action that looks dumb + a real hidden mechanism + a rival who can be destroyed by it.**
 Mine these veins: physics of everyday things (expansion, resonance, friction, pressure), human psychology
