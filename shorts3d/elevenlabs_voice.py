@@ -8,11 +8,14 @@ import base64, json, os, sys, urllib.request
 
 story = sys.argv[1]
 voice = sys.argv[2] if len(sys.argv) > 2 else "nPczCjzI2devNBz1zQrb"  # "Brian": warm, deep storyteller
-text = open(f"scripts/{story}.txt").read().strip()
+script = sys.argv[3] if len(sys.argv) > 3 else story
+text = open(f"scripts/{script}.txt").read().strip()
+MODEL = os.environ.get("TTS_MODEL", "eleven_multilingual_v2")
 body = json.dumps({
     "text": text,
-    "model_id": "eleven_multilingual_v2",
-    "voice_settings": {"stability": 0.38, "similarity_boost": 0.8, "style": 0.35, "use_speaker_boost": True, "speed": 1.08},
+    "model_id": MODEL,
+    "voice_settings": ({"stability": float(os.environ.get("TTS_STAB", "0.0")), "similarity_boost": 0.8, "use_speaker_boost": True} if MODEL == "eleven_v3" else
+                       {"stability": 0.38, "similarity_boost": 0.8, "style": 0.35, "use_speaker_boost": True, "speed": 1.08}),
 }).encode()
 req = urllib.request.Request(
     f"https://api.elevenlabs.io/v1/text-to-speech/{voice}/with-timestamps?output_format=mp3_44100_128",
@@ -27,7 +30,11 @@ open(f"{out}/voice.mp3", "wb").write(base64.b64decode(res["audio_base64"]))
 # characters -> words  [start, end, word]
 al = res["alignment"]; chars, st, en = al["characters"], al["character_start_times_seconds"], al["character_end_times_seconds"]
 words, cur, s0, e0 = [], "", None, None
+inside = False
 for c, a, b in zip(chars, st, en):
+    if c == "[": inside = True; continue
+    if c == "]": inside = False; continue
+    if inside: continue
     if c.isspace():
         if cur: words.append([s0, e0, cur])
         cur, s0 = "", None

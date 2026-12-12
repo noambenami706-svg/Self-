@@ -4,9 +4,10 @@ import { audioPlan, makeShort, ShortProps } from "./Short";
 import eiffel from "./stories/eiffel";
 import antwerp from "./stories/antwerp";
 import forger from "./stories/forger";
+import forgerFull from "./stories/forger_full";
 import { Banner, Profile } from "./ChannelArt";
 
-const stories = [eiffel, antwerp, forger];
+const stories = [eiffel, antwerp, forger, forgerFull];
 const meta = async ({ props }: { props: ShortProps }) => {
   const words = await (await fetch(staticFile(`${props.story}/voice.words.json`))).json();
   const st = stories.find((x) => x.id === props.story);

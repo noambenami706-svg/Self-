@@ -175,7 +175,7 @@ const faceTex = (expr: Face, talk: boolean, blink: boolean, stache: string | und
     if (glasses) { g.lineWidth = 6; g.strokeStyle = "#15131a"; for (const s of [-1, 1]) { g.beginPath(); g.arc(cx + s * ex, ey, 30, 0, 7); g.stroke(); } g.beginPath(); g.moveTo(cx - ex + 30, ey); g.lineTo(cx + ex - 30, ey); g.stroke(); }
   });
 
-export type Hat = "none" | "beret" | "police" | "officer" | "helmet" | "bowler" | "judge";
+export type Hat = "none" | "beret" | "police" | "officer" | "helmet" | "bowler" | "judge" | "tophat" | "apron";
 export type Pose = { la?: number; ra?: number; laz?: number; raz?: number; le?: number; re?: number }; // arm angles: forward / sideways / elbow bend
 /** A keyframe, in shot-local frames. Values hold until the next key; numbers blend over `blend` frames with a little overshoot. */
 export type Key = { f: number; pose?: Pose; face?: Face; ry?: number; head?: number; p?: V3; lean?: number; hop?: number; talk?: boolean; blend?: number };
@@ -183,7 +183,7 @@ export type CharSpec = {
   p: V3; ry?: number; s?: number; body?: string; body2?: string; hat?: Hat; hatC?: string; face?: Face; talk?: boolean; stache?: string;
   glasses?: boolean; red?: boolean; fat?: number; tall?: number; pose?: Pose; hold?: React.ReactNode; holdL?: React.ReactNode; walk?: number; sweat?: boolean; seed?: number; hair?: string;
   keys?: Key[]; stroke?: "l" | "r"; head?: number; lean?: number; fidget?: number;
-  buttons?: string; tie?: string; badge?: boolean; medals?: boolean; epaulettes?: string; collar?: string; splats?: boolean; sash?: string;
+  beard?: string; buttons?: string; tie?: string; badge?: boolean; medals?: boolean; epaulettes?: string; collar?: string; splats?: boolean; sash?: string;
 };
 const backOut = (x: number) => { x = Math.max(0, Math.min(1, x)); const c = 1.9; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
 type St = { pose: Required<Pose>; ry: number; head: number; p: V3; lean: number; face: Face; talk: boolean };
@@ -207,7 +207,7 @@ const resolve = (base: St, keys: Key[] | undefined, f: number): { st: St; hop: n
 };
 
 /** Rick-style character: white round head with drawn face, costume torso, thin ink limbs with elbows. ~2.1 units tall at s=1. */
-export const Char3: React.FC<CharSpec> = ({ p, ry = 0, s = 1, body = "#2d3e75", body2, hat = "none", hatC = "#1d2340", face = "neutral", talk = false, stache, glasses, red, fat = 1, tall = 1, pose = {}, hold, holdL, walk = 0, sweat, seed = 0, hair, keys, stroke, head = 0, lean = 0, fidget = 1, buttons, tie, badge, medals, epaulettes, collar, splats, sash }) => {
+export const Char3: React.FC<CharSpec> = ({ p, ry = 0, s = 1, body = "#2d3e75", body2, hat = "none", hatC = "#1d2340", face = "neutral", talk = false, stache, glasses, red, fat = 1, tall = 1, pose = {}, hold, holdL, walk = 0, sweat, seed = 0, hair, keys, stroke, head = 0, lean = 0, fidget = 1, beard, buttons, tie, badge, medals, epaulettes, collar, splats, sash }) => {
   const { t, f } = useShot();
   const base: St = { pose: { la: 0.15, ra: 0.15, laz: 0.18, raz: 0.18, le: 0.35, re: 0.35, ...pose }, ry, head, p, lean, face, talk };
   const { st, hop } = resolve(base, keys, f);
@@ -283,6 +283,8 @@ export const Char3: React.FC<CharSpec> = ({ p, ry = 0, s = 1, body = "#2d3e75", 
           </>}
           {hat === "helmet" && <T p={[0, 0.12, 0]} c={hatC} s={[1.08, 0.9, 1.08]}><sphereGeometry args={[0.47, 24, 14, 0, Math.PI * 2, 0, Math.PI / 2]} /></T>}
           {hat === "bowler" && <><TBall p={[0, 0.34, 0]} r={0.3} c={hatC} s={[1, 0.8, 1]} /><TCyl p={[0, 0.3, 0]} rt={0.48} h={0.04} c={hatC} /></>}
+          {hat === "tophat" && <><TCyl p={[0, 0.62, 0]} rt={0.27} rb={0.29} h={0.5} c={hatC} /><TCyl p={[0, 0.38, 0]} rt={0.45} h={0.04} c={hatC} /><TCyl p={[0, 0.44, 0]} rt={0.3} h={0.07} c="#8a1c2a" line={0} /></>}
+          {beard && <T p={[0, -0.24, 0.24]} c={beard} s={[0.95, 0.8, 0.62]} line={0.02}><sphereGeometry args={[0.34, 20, 14, 0, Math.PI * 2, Math.PI * 0.35, Math.PI * 0.65]} /></T>}
           {hat === "judge" && <TBall p={[0, 0.05, -0.08]} r={0.52} c="#f1f1ee" s={[1.08, 1.05, 1]} />}
           {sweat && [0, 1].map((k) => { const ph = ((t * 0.9 + k * 0.5) % 1); return <TBall key={k} p={[(k ? -0.36 : 0.38), 0.25 - ph * 0.45, 0.28]} r={0.055 * (1 - ph * 0.4)} c="#7fd0ff" s={[0.8, 1.35, 0.8]} line={0.012} />; })}
         </group>

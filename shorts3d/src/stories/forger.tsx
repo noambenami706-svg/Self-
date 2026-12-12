@@ -42,7 +42,7 @@ const Rifle: React.FC = () => (
 
 // ---------------------------------------------------------------- sets
 /** The custody studio: warm brick + planks (orange) against blue uniforms and a blue window. */
-const Studio: React.FC<{ art: THREE.Texture }> = ({ art }) => {
+const Studio: React.FC<{ art: THREE.Texture; night?: boolean; children?: React.ReactNode }> = ({ art, night, children }) => {
   const { t } = useShot();
   const cal = paint("cal1945", 256, 320, (g, w, h) => {
     g.fillStyle = "#f6f1e3"; g.fillRect(0, 0, w, h); g.fillStyle = "#c4161c"; g.fillRect(0, 0, w, 80);
@@ -63,7 +63,7 @@ const Studio: React.FC<{ art: THREE.Texture }> = ({ art }) => {
     <>
       <Env id="brown_photostudio_02" intensity={0.55} />
       <hemisphereLight args={["#fff4e6", "#a07850", 0.9]} />
-      <directionalLight position={[-6.5, 9, -14]} target-position={[0, 0, 1]} intensity={4.2} color="#ffe3b0" castShadow shadow-mapSize-width={2048} shadow-mapSize-height={2048}
+      <directionalLight position={[-6.5, 9, -14]} target-position={[0, 0, 1]} intensity={night ? 1.4 : 4.2} color={night ? "#9fb8ff" : "#ffe3b0"} castShadow shadow-mapSize-width={2048} shadow-mapSize-height={2048}
         shadow-camera-left={-8} shadow-camera-right={8} shadow-camera-top={8} shadow-camera-bottom={-8} shadow-camera-far={40} shadow-bias={-0.0006} />
       <directionalLight position={[5, 6, 8]} intensity={1.1} color="#cfe2ff" />
       <pointLight position={[2.5, 2.6, 1.2]} intensity={5} color="#ffb766" distance={8} />
@@ -94,6 +94,7 @@ const Studio: React.FC<{ art: THREE.Texture }> = ({ art }) => {
       <TBox p={[-3.9, 0.75, -3.1]} s={[1.1, 1.5, 0.06]} c="#e9dcc0" r={[0, 0.3, -0.12]} />
       <TBox p={[-3.2, 0.6, -3.2]} s={[0.9, 1.2, 0.06]} c="#d8c9a6" r={[0, 0.15, 0.1]} />
       <Easel p={[-0.1, 0, -0.5]} ry={0.55} art={art} w={1.3} h={1.5} />
+      {children}
     </>
   );
 };
@@ -341,4 +342,5 @@ const SplitShot: React.FC<{ dur: number; split: number; a: (d: number) => React.
 );
 
 export default forger;
+export { HAN, GUARD_BIG, GUARD_THIN, EXPERT, OFFICER, INTERRO, Brush, Palette, Glass, Magnifier, Rifle, Studio, Hall, RedRoom, Interrogation, paintArt, HP, rays, NewsSpin, Cigarette, SignBrush, SplitShot };
 void D; void lerp;

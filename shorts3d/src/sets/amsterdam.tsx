@@ -3,7 +3,7 @@ import React, { useMemo } from "react";
 import * as THREE from "three";
 import { useShot, V3, rng } from "../kit";
 import { Env, Model, pbr } from "../assets";
-import { Char3, Stick, TBall, TBox } from "../toon";
+import { Char3, Stick, TBall, TBox, paint } from "../toon";
 
 const BRICKS = [["red_brick_03", "#ffffff"], ["dark_brick_wall", "#ffffff"], ["red_brick_03", "#e7b38f"], ["dark_brick_wall", "#d9c2a8"], ["red_brick_03", "#c98c6a"]] as const;
 const TRIM = ["#f4f1e8", "#f4f1e8", "#2f5d3a", "#f4f1e8", "#1f3b5c"];
@@ -97,7 +97,22 @@ const waterNormal = (() => { let tx: THREE.Texture | null = null; return () => {
   for (let i = 0; i < 400; i++) { const x = r() * 256, y = r() * 256, rr = 4 + r() * 14; const gr = g.createRadialGradient(x - rr * 0.3, y - rr * 0.3, 1, x, y, rr); gr.addColorStop(0, "rgb(160,160,255)"); gr.addColorStop(1, "rgba(100,100,255,0)"); g.fillStyle = gr; g.beginPath(); g.ellipse(x, y, rr * 2, rr, 0, 0, 7); g.fill(); }
   tx = new THREE.CanvasTexture(cv); tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.repeat.set(6, 30); return tx; }; })();
 
-export const Canal: React.FC<{ walkers?: boolean }> = ({ walkers = true }) => {
+const dutchFlag = () => paint("nlflag", 96, 64, (g, w, h) => { g.fillStyle = "#ae1c28"; g.fillRect(0, 0, w, h / 3); g.fillStyle = "#ffffff"; g.fillRect(0, h / 3, w, h / 3); g.fillStyle = "#21468b"; g.fillRect(0, 2 * h / 3, w, h / 3); });
+const Flags: React.FC<{ t: number }> = ({ t }) => {
+  const tex = dutchFlag(); const cols = ["#ff7a00", "#ffffff", "#ff7a00", "#ae1c28", "#21468b"];
+  return <>
+    {[-1, 1].map((sd) => Array.from({ length: 9 }).map((_, i) => { const z = 14 - i * 8.5 + (sd > 0 ? 3 : 0), y = 5.2 + (i % 3) * 1.6;
+      return <group key={sd + "f" + i} position={[sd * 11.4, y, z]} rotation={[0, 0, sd * 0.6]}>
+        <Stick a={[0, 0, 0]} b={[-sd * 0.0, 2.0, 0]} w={0.04} c="#e8e2d0" />
+        <mesh position={[0, 1.55, 0.6]} rotation={[0, Math.PI / 2 + Math.sin(t * 3 + i) * 0.15, Math.sin(t * 4 + i) * 0.05]}><planeGeometry args={[1.2, 0.8, 8, 1]} /><meshStandardMaterial map={tex} side={THREE.DoubleSide} roughness={0.8} /></mesh>
+      </group>; }))}
+    {Array.from({ length: 5 }).map((_, k) => { const z = 8 - k * 14; return <group key={"bn" + k}>
+      {Array.from({ length: 22 }).map((__, j) => { const x = -10.5 + j * 1.0, sag = 7.2 - 1.6 * Math.sin((j / 21) * Math.PI);
+        return <mesh key={j} position={[x, sag, z]} rotation={[0, 0, Math.PI]}><coneGeometry args={[0.28, 0.5, 3]} /><meshStandardMaterial color={cols[j % 5]} side={THREE.DoubleSide} /></mesh>; })}</group>; })}
+  </>;
+};
+
+export const Canal: React.FC<{ walkers?: boolean; flags?: boolean }> = ({ walkers = true, flags = false }) => {
   const { t } = useShot();
   const nm = waterNormal(); nm.offset.set(t * 0.01, -t * 0.03);
   const houses = useMemo(() => { const out: { p: V3; ry: number; w: number; h: number; seed: number }[] = [];
@@ -121,6 +136,7 @@ export const Canal: React.FC<{ walkers?: boolean }> = ({ walkers = true }) => {
         {Array.from({ length: 6 }).map((_, i) => <Bike key={"b" + i} p={[sd * 7.0, 0, 9 - i * 13 + (sd > 0 ? 4 : 0)]} ry={Math.PI / 2 + (i % 2) * 0.3} c={["#1d1d22", "#7a1d1d", "#1d3a7a"][i % 3]} />)}
       </group>)}
       {houses.map((h, i) => <House key={i} {...h} />)}
+      {flags && <Flags t={t} />}
       {/* bridge at the far end */}
       <group position={[0, 0, -62]}>
         <mesh castShadow receiveShadow material={pbr("red_brick_03", [6, 1])}><boxGeometry args={[14, 1.0, 5]} /></mesh>
