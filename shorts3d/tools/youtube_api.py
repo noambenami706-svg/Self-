@@ -22,7 +22,8 @@ or chat. The refresh token lives in token.json inside the container: a new conta
 
 IMPORTANT: Google locks videos uploaded through an UNVERIFIED API project to private until the project
 passes Google's API audit. Until then use `upload --privacy private` to stage the video with all its
-metadata, and flip it to public in YouTube Studio (one tap), or upload from the Studio app directly.
+metadata only as a preview: such videos are LOCKED private (Studio cannot make them public). Until the audit
+passes, publish by uploading the MP4 from the YouTube app; use this tool for stats and research.
 Quota: an upload costs 1600 of the 10,000 daily units (~6 uploads/day).
 """
 import argparse, urllib.error, http.server, json, os, sys, threading, time, urllib.parse, urllib.request, webbrowser

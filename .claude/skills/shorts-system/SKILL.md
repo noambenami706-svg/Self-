@@ -49,8 +49,10 @@ Keep a ranked backlog in `channel.md` -> Backlog.
   and picks "Schedule".
 - **Route B (API):** `tools/youtube_api.py` with the user's own Google Cloud OAuth (setup steps in the file
   header). It can upload with title/description/tags and a scheduled `publishAt`, and read stats and
-  retention. Limit: until the Google project passes Google's API audit, API uploads stay PRIVATE, so the
-  user still taps "public" (or we stage as private + scheduled and they confirm). Quota is about 6 uploads/day.
+  retention. Limit: until the Google project passes Google's API audit, API uploads are LOCKED private and
+  cannot be made public in Studio. So until then: publish via Route A (user uploads the MP4 from the YouTube
+  app with our package), and use the API for stats/research only. Cloud sign-in: `auth --device` (device flow
+  gives the `youtube` scope only; Analytics retention/hours need a local `auth`). Quota ~6 uploads/day.
 - ElevenLabs free plan: the description must credit `Voice: elevenlabs.io`, and monetized use needs a paid
   plan (re-generate voices after upgrading).
 
