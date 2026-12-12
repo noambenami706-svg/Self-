@@ -33,7 +33,7 @@
     "@anthropic-ai/sdk": "^1.14.0",
     "@googleapis/calendar": "^20.2.0",
     "@libsql/client": "^0.18.0",
-    "baileys": "^7.0.0-rc14",
+    "baileys": "^7.2.1",
     "dotenv": "^18.0.10",
     "drizzle-orm": "^0.45.4",
     "google-auth-library": "^11.3.4",
