@@ -272,9 +272,9 @@ const mincemeat: Story = {
     { cue: "Give him", sfx: [[2, "paper", 0.5]], render: (dur) => <CardShot dur={dur} tex={ID} /> },
     { // and then... they give him a life
       cue: "And then...", render: (dur) => (
-        <ShotScene dur={dur} cam={{ from: [-2.4, 2.6, 2.8], to: [-1.9, 2.4, 2.2], look: [-0.4, 1.3, 0], fov: 44 }}>
+        <ShotScene dur={dur} cam={{ from: [4.4, 2.9, 2.0], to: [3.8, 2.6, 1.6], look: [-0.4, 1.2, 0], fov: 48 }}>
           <Morgue>
-            <Char3 {...BRIT} p={[-1.0, 0, 0.2]} ry={1.4} face="sly" lean={0.2} pose={{ ra: 1.4, re: 0.6 }} hold={<group rotation={[0, 0, 0.4]}><TBox p={[0, 0, 0]} s={[0.22, 0.3, 0.01]} c="#fbf3e4" line={0.005} /></group>} />
+            <Char3 {...BRIT} p={[-1.1, 0, 0.0]} ry={1.5} face="sly" lean={0.3} pose={{ ra: 1.4, re: 0.6 }} keys={[{ f: 0, pose: { ra: 1.0, re: 1.2 } }, { f: 14, pose: { ra: 1.5, re: 0.3 }, lean: 0.4 }]} hold={<group rotation={[0, 0, 0.4]}><TBox p={[0, 0, 0]} s={[0.22, 0.3, 0.01]} c="#fbf3e4" line={0.005} /></group>} />
           </Morgue>
         </ShotScene>
       ),
