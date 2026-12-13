@@ -133,7 +133,7 @@ export const ToonLights: React.FC<{ sun?: V3; sunC?: string; sunI?: number; amb?
 );
 
 // ---------------------------------------------------------------- characters
-export type Face = "neutral" | "smug" | "shock" | "angry" | "happy" | "laugh" | "worried" | "focus" | "sly";
+export type Face = "neutral" | "smug" | "shock" | "angry" | "happy" | "laugh" | "worried" | "focus" | "sly" | "ko";
 const faceTex = (expr: Face, talk: boolean, blink: boolean, stache: string | undefined, glasses: boolean, red: boolean) =>
   paint(`face-${expr}-${talk}-${blink}-${stache}-${glasses}-${red}`, 512, 256, (g, w, h) => {
     g.clearRect(0, 0, w, h); const cx = w / 2; g.lineCap = "round"; g.lineJoin = "round"; g.strokeStyle = "#15131a"; g.fillStyle = "#15131a";
@@ -153,6 +153,7 @@ const faceTex = (expr: Face, talk: boolean, blink: boolean, stache: string | und
     // eyes
     const eye = (s: number) => {
       const x = cx + s * ex;
+      if (expr === "ko") { g.lineWidth = 9; g.beginPath(); g.moveTo(x - 14, ey - 14); g.lineTo(x + 14, ey + 14); g.moveTo(x + 14, ey - 14); g.lineTo(x - 14, ey + 14); g.stroke(); return; }
       if (blink || expr === "laugh" || expr === "happy") { g.lineWidth = 8; g.beginPath(); g.arc(x, ey + 8, 14, Math.PI * 1.1, Math.PI * 1.9); g.stroke(); return; }
       if (expr === "shock") { g.fillStyle = "#fff"; g.lineWidth = 6; g.beginPath(); g.arc(x, ey, 22, 0, 7); g.fill(); g.stroke(); g.fillStyle = "#15131a"; g.beginPath(); g.arc(x, ey, 8, 0, 7); g.fill(); return; }
       if (expr === "smug" || expr === "sly" || expr === "focus") { g.beginPath(); g.ellipse(x, ey + 2, 10, 9, 0, 0, 7); g.fill(); g.lineWidth = 8; g.beginPath(); g.moveTo(x - 18, ey - 6); g.lineTo(x + 18, ey - 6); g.stroke(); return; }
@@ -168,9 +169,11 @@ const faceTex = (expr: Face, talk: boolean, blink: boolean, stache: string | und
       g.fill(); g.stroke(); g.fillStyle = "#e8566a"; g.beginPath(); g.ellipse(cx, my + oh * 0.45, ow * 0.55, oh * 0.35, 0, 0, 7); g.fill();
     } else if (expr === "smug" || expr === "sly") { g.beginPath(); g.moveTo(cx - 34, my + 2); g.quadraticCurveTo(cx + 6, my + 12, cx + 38, my - 14); g.stroke(); }
     else if (expr === "happy") { g.beginPath(); g.arc(cx, my - 18, 34, Math.PI * 0.2, Math.PI * 0.8); g.stroke(); }
+    else if (expr === "ko") { g.beginPath(); g.moveTo(cx - 30, my); for (let i = 1; i <= 6; i++) g.lineTo(cx - 30 + i * 10, my + (i % 2 ? -7 : 7)); g.stroke(); }
     else if (expr === "angry" || expr === "worried") { g.beginPath(); g.arc(cx, my + 22, 28, Math.PI * 1.2, Math.PI * 1.8); g.stroke(); }
     else { g.beginPath(); g.moveTo(cx - 22, my); g.lineTo(cx + 22, my); g.stroke(); }
-    if (stache) { g.fillStyle = stache; g.beginPath(); g.moveTo(cx, my - 26); g.bezierCurveTo(cx - 30, my - 40, cx - 70, my - 24, cx - 78, my - 6); g.bezierCurveTo(cx - 50, my - 18, cx - 20, my - 10, cx, my - 18);
+    if (stache && stache.startsWith("sq")) { g.fillStyle = stache.slice(2); g.fillRect(cx - 17, my - 40, 34, 24); }
+    else if (stache) { g.fillStyle = stache; g.beginPath(); g.moveTo(cx, my - 26); g.bezierCurveTo(cx - 30, my - 40, cx - 70, my - 24, cx - 78, my - 6); g.bezierCurveTo(cx - 50, my - 18, cx - 20, my - 10, cx, my - 18);
       g.bezierCurveTo(cx + 20, my - 10, cx + 50, my - 18, cx + 78, my - 6); g.bezierCurveTo(cx + 70, my - 24, cx + 30, my - 40, cx, my - 26); g.fill(); }
     if (glasses) { g.lineWidth = 6; g.strokeStyle = "#15131a"; for (const s of [-1, 1]) { g.beginPath(); g.arc(cx + s * ex, ey, 30, 0, 7); g.stroke(); } g.beginPath(); g.moveTo(cx - ex + 30, ey); g.lineTo(cx + ex - 30, ey); g.stroke(); }
   });

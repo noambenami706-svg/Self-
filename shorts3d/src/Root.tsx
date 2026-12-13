@@ -6,9 +6,10 @@ import antwerp from "./stories/antwerp";
 import forger from "./stories/forger";
 import forgerFull from "./stories/forger_full";
 import forgerV3 from "./stories/forger_v3";
+import mincemeat from "./stories/mincemeat";
 import { Banner, Profile } from "./ChannelArt";
 
-const stories = [eiffel, antwerp, forger, forgerFull, forgerV3];
+const stories = [eiffel, antwerp, forger, forgerFull, forgerV3, mincemeat];
 const meta = async ({ props }: { props: ShortProps }) => {
   const words = await (await fetch(staticFile(`${props.story}/voice.words.json`))).json();
   const st = stories.find((x) => x.id === props.story);
