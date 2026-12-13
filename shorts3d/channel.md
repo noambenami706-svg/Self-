@@ -16,7 +16,8 @@ they care about the trick and who got fooled.
 
 ## The narrator (voice)
 - Warm, fast, a little amused storyteller. Talks like he's telling a friend, not reading a documentary.
-- ElevenLabs voice "Brian" (`nPczCjzI2devNBz1zQrb`), speed 1.08, stability 0.38, style 0.35.
+- ElevenLabs library voice "Hey Its Brad" (`Dslrhjl3ZpzrctukrQSN`, eleven_v3), present tense, generated as ONE take;
+  pauses trimmed on silences only (tools/tighten.py 0.18), atempo 1.2, characters 1.12 (tools/compose_voice.py). Max 65 s.
 - Signature moves: "You see," to open the stakes and again at the reveal; one sarcastic quoted line;
   ending on the payoff word with no outro.
 
@@ -41,6 +42,13 @@ they care about the trick and who got fooled.
 - Replace with Studio's "When your viewers are on YouTube" after 14 days.
 
 ## Backlog (ranked)
+0a. Operation Mincemeat (1943): they dress a corpse as a British officer with fake invasion plans, drop it off Spain,
+    and Hitler moves his troops away from Sicily. Hook: "They dressed a dead man as an officer... to fool Hitler."
+0b. Juan Pujol "Garbo": invents 27 spies who never existed, the Nazis pay all of them, he fools them about D-Day,
+    and Hitler's army awards him the Iron Cross (payoff on the last word). Reuses office/hall/interrogation sets.
+0c. Mona Lisa theft (1911): a handyman hides in a Louvre closet overnight and walks out with it under his smock;
+    Picasso gets questioned; the theft is what made it the most famous painting. Reuses museum set.
+0d. The Ghost Army: artists carry 40-ton "tanks" on their shoulders (inflatables) to fool the Nazis.
 1. The Lufthansa heist: $5.8M, and the boss who got rid of everyone who knew. *(needs dark-tone handling)*
 2. The Banco Central tunnel in Fortaleza, Brazil (2005): a fake landscaping company, a 78 m tunnel, 3.5 tons of cash.
 3. Han van Meegeren: the forger who sold a fake Vermeer to Göring and proved it by painting another one in jail.
@@ -52,6 +60,10 @@ they care about the trick and who got fooled.
 (Verify every fact before scripting; research.py results get appended here.)
 
 ## Learnings (dated, newest first)
+
+- 2026-12-13 - research.py returned 0 usable channels (YouTube hides Shorts view counts from the sandbox).
+  Topics 0a-0d were picked from the 15-reference pattern instead: physical absurd act in frame 1, a famous
+  villain who loses on the last word. If forger (Nazi/Göring) beats Antwerp, run a "fooled the Nazis" series.
 
 - 2026-12-13 - First result, Antwerp "A Sandwich Solved a $100M Heist" (~1 day): 1.3K views (96.5% Shorts feed),
   58.2% viewed vs 41.8% swiped (target 70%+), 666 engaged views, 5.9 h watch time = ~16 s average on a ~60 s video,
