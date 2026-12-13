@@ -337,7 +337,7 @@ import { Sequence } from "remotion";
 const SplitShot: React.FC<{ dur: number; split: number; a: (d: number) => React.ReactNode; b: (d: number) => React.ReactNode }> = ({ dur, split, a, b }) => (
   <>
     <Sequence from={0} durationInFrames={split} layout="none">{a(split)}</Sequence>
-    <Sequence from={split} durationInFrames={dur - split} layout="none">{b(dur - split)}</Sequence>
+    {dur - split > 0 && <Sequence from={split} durationInFrames={dur - split} layout="none">{b(dur - split)}</Sequence>}
   </>
 );
 
