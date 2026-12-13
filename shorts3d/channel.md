@@ -53,6 +53,13 @@ they care about the trick and who got fooled.
 
 ## Learnings (dated, newest first)
 
+- 2026-12-13 - First result, Antwerp "A Sandwich Solved a $100M Heist" (~1 day): 1.3K views (96.5% Shorts feed),
+  58.2% viewed vs 41.8% swiped (target 70%+), 666 engaged views, 5.9 h watch time = ~16 s average on a ~60 s video,
+  33 likes (2.5%), 2 comments (one fact pushback = people care), 0 subs.
+  Read: the feed tested it, the first 1-2 s lost 42% and most viewers left by ~16 s.
+  ONE FIX for the next video: frame 1 must be bright, big and moving, with the strangest fact in the first 6 words
+  (forger: "He bakes a fake painting in his oven... to fool Hitler's right-hand man"); no dark opening frame.
+
 - 2026-12-12 - Niche scan (research.py --hits, 7 heist/con queries, ~350 results). Big views in "heist" search go to
   real CCTV thief clips (0.5-0.7M) and comedy sketches, not to story Shorts. Animated story Shorts on our exact topics
   (Eiffel Tower con, £14M retiree heist, fake heiress) exist but sit at 0-25 views: small, new faceless channels.
