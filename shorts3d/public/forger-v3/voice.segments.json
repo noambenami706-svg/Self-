@@ -2,109 +2,103 @@
  {
   "spk": "N",
   "start": 0.0,
-  "end": 7.787,
+  "end": 6.55,
   "text": "He bakes a fake painting in his oven... to fool Hitler's right-hand man. And later, to save his own life... he has to prove he's a fraud."
  },
  {
   "spk": "N",
-  "start": 7.927,
-  "end": 11.284,
+  "start": 6.63,
+  "end": 8.47,
   "text": "This is Han. And everyone thinks Han is a terrible painter."
  },
  {
   "spk": "CRITIC",
-  "start": 11.484,
-  "end": 13.854,
+  "start": 8.59,
+  "end": 10.723,
   "text": "Han, my dog paints better than you!"
  },
  {
   "spk": "N",
-  "start": 14.054,
-  "end": 23.655,
+  "start": 10.843,
+  "end": 18.466,
   "text": "So Han wants revenge. He's gonna fake a Vermeer. You know Girl with a Pearl Earring? That guy. There are only thirty-five Vermeers in the world. Find a new one... you're rich."
  },
  {
   "spk": "N",
-  "start": 23.795,
-  "end": 32.561,
+  "start": 18.546,
+  "end": 22.769,
   "text": "But there's a catch. Old paint is rock hard. Fresh paint? Soft. So what does Han do? He mixes plastic into the paint... and bakes it. Like a pizza."
  },
  {
   "spk": "N",
-  "start": 32.701,
-  "end": 36.72,
+  "start": 22.849,
+  "end": 24.973,
   "text": "Then he shows it to the world's top Vermeer expert. And the guy goes..."
  },
  {
   "spk": "EXPERT",
-  "start": 36.92,
-  "end": 39.4,
+  "start": 25.093,
+  "end": 27.314,
   "text": "The masterpiece of Vermeer!"
  },
  {
   "spk": "N",
-  "start": 39.6,
-  "end": 42.8,
+  "start": 27.434,
+  "end": 30.107,
   "text": "The masterpiece. From the guy whose dog paints better."
  },
  {
   "spk": "N",
-  "start": 42.94,
-  "end": 51.289,
+  "start": 30.187,
+  "end": 36.811,
   "text": "And it gets crazier. Hermann G\u00f6ring, the most powerful Nazi after Hitler, wants one. So bad, he trades 137 real paintings... for one fake."
  },
  {
   "spk": "GORING",
-  "start": 51.489,
-  "end": 53.249,
+  "start": 36.931,
+  "end": 38.496,
   "text": "It's mine!"
  },
  {
   "spk": "N",
-  "start": 53.449,
-  "end": 57.641,
+  "start": 38.616,
+  "end": 42.423,
   "text": "But then the Nazis lose the war. The Dutch find the painting... and it leads straight to Han."
  },
  {
   "spk": "INTERRO",
-  "start": 57.841,
-  "end": 63.121,
+  "start": 42.543,
+  "end": 47.278,
   "text": "You sold a Dutch treasure to the Nazis! The punishment... is death."
  },
  {
   "spk": "N",
-  "start": 63.321,
-  "end": 64.957,
+  "start": 47.398,
+  "end": 48.721,
   "text": "So Han has one way out."
  },
  {
   "spk": "HAN",
-  "start": 65.157,
-  "end": 68.357,
+  "start": 48.841,
+  "end": 51.703,
   "text": "I didn't sell him a Vermeer. I painted it."
  },
  {
-  "spk": "GUARD",
-  "start": 68.557,
-  "end": 71.837,
-  "text": "You? Your dog paints better than you!"
- },
- {
   "spk": "N",
-  "start": 72.037,
-  "end": 76.942,
+  "start": 51.823,
+  "end": 56.246,
   "text": "So they lock him in a room full of experts, hand him a brush, and say... prove it. And he does."
  },
  {
   "spk": "EXPERT",
-  "start": 77.142,
-  "end": 77.992,
+  "start": 56.366,
+  "end": 57.121,
   "text": "What?!"
  },
  {
   "spk": "N",
-  "start": 78.192,
-  "end": 85.15,
+  "start": 57.241,
+  "end": 63.231,
   "text": "The man who fooled the Nazis becomes a national hero. And G\u00f6ring? When they tell him it's fake... he looks like he just found out evil exists."
  }
 ]

@@ -159,7 +159,7 @@ const Crowd: React.FC<{ center: V3; n?: number; cheer?: boolean }> = ({ center, 
 const SPLIT2 = 30;
 const forgerV3: Story = {
   id: "forger-v3",
-  tail: 2.6,
+  tail: 1.6,
   music: 0.12,
   hl: /^(oven|Hitler|right-hand|fraud|terrible|dog|revenge|Vermeer|thirty-five|rich|plastic|pizza|masterpiece|137|fake|Nazis|Nazi|treasure|death|painted|experts|hero|evil)/i,
   shots: [
@@ -184,7 +184,7 @@ const forgerV3: Story = {
       ),
     },
     { // 2 the critics laugh at him ("Worthless!" / "Old-fashioned!")
-      cue: "This is Han.", sfx: [], render: (dur) => (
+      cue: "And everyone thinks", sfx: [], render: (dur) => (
         <ShotScene dur={dur} cam={{ from: [-1.2, 2.0, 6.2], path: [[0.2, 1.95, 5.2], [0.9, 1.9, 4.2]], look: [0, 1.9, -2.5], lookPath: [[0.2, 1.7, -1.5], [0.6, 1.6, -0.6]], fov: 48, fovTo: 44 }}>
           <Gallery />
           <Char3 {...CRITIC_FAT} p={[-0.9, 0, -1.4]} ry={0.1} face="smug" pose={{ ra: 1.4, raz: -0.2 }}
@@ -240,7 +240,7 @@ const forgerV3: Story = {
       ),
     },
     { // 7 baked in an oven to look 300 years old
-      cue: "But there's a catch.", sfx: [[0, "knock", 0.4], [20, "riser", 0.2]], render: (dur) => (
+      cue: "Old paint is", sfx: [[0, "knock", 0.4], [20, "riser", 0.2]], render: (dur) => (
         <ShotScene dur={dur} cam={{ from: [0.6, 1.9, 3.4], to: [1.0, 1.75, 2.6], look: [3.3, 1.1, -1.2], fov: 46 }}>
           <Studio art={paintArt(1)} night>
             <Oven p={[2.6, 0, -1.6]} />
@@ -281,7 +281,7 @@ const forgerV3: Story = {
       ),
     },
     { // 10 sold to Goering, Hitler's right-hand man, for 137 real paintings - he laughs
-      cue: "And it gets crazier.", sfx: [[200, "clink", 0.6], [110, "hit", 0.4]], render: (dur) => (
+      cue: "Hermann Göring,", sfx: [[200, "clink", 0.6], [110, "hit", 0.4]], render: (dur) => (
         <ShotScene dur={dur} cam={{ from: [-2.9, 1.7, 5.6], path: [[-1.8, 1.9, 4.8], [-0.6, 2.0, 4.2]], look: [0.2, 2.2, -2.0], lookPath: [[0.4, 2.0, -1.4], [0.8, 1.8, -1.0]], fov: 50, fovTo: 44 }}>
           <Hall />
           <Crates137 p={[2.6, 0, -1.9]} />
@@ -357,16 +357,6 @@ const forgerV3: Story = {
           <Char3 {...INTERRO} p={[0, 0, -1.45]} ry={0} face="angry" lean={0.2} pose={{ la: 1.2, ra: 1.2, laz: 0.3, raz: 0.3 }}
             keys={[{ f: 6, face: "shock", hop: 0.15, lean: -0.1, pose: { la: 2.5, ra: 2.5, laz: 0.4, raz: 0.4 } }, { f: 32, talk: true }, { f: 72, talk: false }]} />
           <Cigarette />
-        </ShotScene>
-      ),
-    },
-    { // 20 nobody believed him - guards laugh
-      cue: "You? Your dog", render: (dur) => (
-        <ShotScene dur={dur} cam={{ from: [1.2, 2.0, 4.4], to: [1.0, 1.95, 4.0], look: [1.4, 1.5, -1.5], fov: 46 }}>
-          <Studio art={paintArt(0.05)} />
-          <Char3 {...GUARD_BIG} p={[2.0, 0, -1.4]} ry={-0.3} face="laugh" talk pose={{ la: 1.2, le: 1.6, ra: 1.4, raz: -0.3 }} keys={[{ f: 0, hop: 0.08 }, { f: 12, hop: 0.08 }]} />
-          <Char3 {...GUARD_THIN} p={[0.9, 0, -1.9]} ry={0.2} face="laugh" pose={{ la: 1.2, le: 1.6, ra: 1.2, re: 1.6 }} keys={[{ f: 6, hop: 0.08 }, { f: 18, hop: 0.08 }]} />
-          <Char3 {...HAN} p={[0.2, 0, 0.6]} ry={2.6} face="angry" pose={{ la: 0.2, ra: 0.2 }} />
         </ShotScene>
       ),
     },

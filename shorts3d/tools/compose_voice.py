@@ -13,6 +13,7 @@ tempo = float(sys.argv[6]) if len(sys.argv) > 6 else 1.0
 SR = 44100
 out = f"public/{story}"; os.makedirs(out, exist_ok=True)
 lines = [[x.strip() for x in l.split(":", 1)] for l in open(f"scripts/{script}.txt").read().strip().splitlines() if l.strip()]
+SKIP = {int(i) for i in os.environ.get("SKIPLINES", "").split(",") if i}
 clean = lambda t: re.sub(r"\[[^\]]*\]\s*", "", t).strip()
 norm = lambda w: re.sub(r"[^a-z0-9]", "", w.lower().replace("ö", "o"))
 
@@ -36,23 +37,28 @@ import numpy as np
 def load(f): return np.frombuffer(pcm(f), np.float32).copy()
 
 # ---- narrator: script tokens with line ids
-ntoks, nline = [], []
+DROP = [d for d in os.environ.get("DROP", "").split("|") if d]
+ntoks, nline, nkeep = [], [], []
 for li, (spk, t) in enumerate(lines):
     if spk == "N":
-        for w in toks(clean(t)): ntoks.append(w); nline.append(li)
+        ct = clean(t); dropped = set()
+        for d in DROP:
+            i = ct.find(d)
+            if i >= 0:
+                a = len(ct[:i].split()); dropped |= set(range(a, a + len(d.split())))
+        for k, w in enumerate(toks(ct)): ntoks.append(w); nline.append(li); nkeep.append(k not in dropped)
 asr = json.load(open(narr_words)); tim = align(ntoks, asr)
 x = load(narr)
 # keep intervals: shorten each gap between words
 keep, cur = [], 0.0
-for k in range(len(ntoks) - 1):
-    gap_s, gap_e = tim[k][1], tim[k + 1][0]; g = gap_e - gap_s
-    w = ntoks[k]
-    cap = 99.0  # inside a line: never cut (pauses were already capped on real silences by tools/tighten.py)
-    if nline[k] != nline[k + 1]: cap = 0.0  # line boundary: cut fully, gaps are added explicitly below
-    if g > cap + 0.02:
-        mid = (gap_s + gap_e) / 2
-        keep.append((cur, mid - cap / 2)); cur = mid + cap / 2
-keep.append((cur, min(len(x) / SR, tim[-1][1] + 0.25)))
+K = [k for k in range(len(ntoks)) if nkeep[k]]
+cur = max(0.0, tim[K[0]][0] - 0.05)
+for k, j in zip(K, K[1:]):
+    if nline[k] != nline[j]:  # line boundary: cut fully, gaps are added explicitly below
+        keep.append((cur, tim[k][1] + 0.08)); cur = tim[j][0] - 0.05
+    elif j != k + 1:  # dropped words in between
+        keep.append((cur, tim[k][1] + 0.08)); cur = tim[j][0] - 0.06
+keep.append((cur, min(len(x) / SR, tim[K[-1]][1] + 0.25)))
 # build narrator pieces per line, remembering new word times
 fade = int(0.012 * SR)
 def piece(a, b):
@@ -69,6 +75,7 @@ nar = np.concatenate([piece(a, b) for a, b in keep])
 # per narrator line: [start,end] in edited narrator time
 lspan = {}
 for k, li in enumerate(nline):
+    if not nkeep[k]: continue
     s, e = remap(tim[k][0]), remap(tim[k][1])
     lspan.setdefault(li, [s, e]); lspan[li][1] = e
 # ---- tempo on narrator (whole take at once keeps it smooth)
@@ -81,23 +88,27 @@ subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", tmp, "-af", f"atempo={tempo
 nar = load(tmp2); os.remove(tmp); os.remove(tmp2)
 ts = lambda t: t / tempo
 # ---- assemble: narrator lines in order, dialog clips between them
-GAP_SWITCH, GAP_LINE = 0.2, 0.14
+GAP_SWITCH, GAP_LINE = float(os.environ.get("GAPS", "0.2")), float(os.environ.get("GAPL", "0.14"))
 outbuf, words, segs, t = [], [], [], 0.0
 prev = None
 for li, (spk, text) in enumerate(lines):
+    if li in SKIP: continue
     if prev is not None: t += GAP_SWITCH if prev != spk else GAP_LINE
     if spk == "N":
         s0, e0 = ts(lspan[li][0]) - 0.04, ts(lspan[li][1]) + 0.1
         seg = nar[int(max(0, s0) * SR):int(e0 * SR)].copy()
         if len(seg) > 2 * fade: seg[:fade] *= np.linspace(0, 1, fade); seg[-fade:] *= np.linspace(1, 0, fade)
         for k, l2 in enumerate(nline):
-            if l2 == li: words.append([round(t + ts(remap(tim[k][0])) - s0, 3), round(t + ts(remap(tim[k][1])) - s0, 3), ntoks[k]])
+            if l2 == li and nkeep[k]: words.append([round(t + ts(remap(tim[k][0])) - s0, 3), round(t + ts(remap(tim[k][1])) - s0, 3), ntoks[k]])
     else:
-        f = glob.glob(f"{ddir}/{li:02d}_{spk}.wav")[0]; seg = load(f)
+        f = glob.glob(f"{ddir}/{li:02d}_{spk}.wav")[0]; seg = load(f); dt = float(os.environ.get("DTEMPO", "1"))
         dw = json.load(open(f.replace(".wav", ".words.json")))
+        if dt != 1:
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", f, "-af", f"atempo={dt}", f"{out}/_d.wav"], check=True); seg = load(f"{out}/_d.wav"); os.remove(f"{out}/_d.wav")
+            dw = [[a / dt, b / dt, w] for a, b, w in dw]
         for (s, e), w in zip(align(toks(clean(text)), dw), toks(clean(text))): words.append([round(t + s, 3), round(t + e, 3), w])
     outbuf.append((t, seg)); d = len(seg) / SR
-    segs.append({"spk": spk, "start": round(t, 3), "end": round(t + d, 3), "text": clean(text)}); t += d; prev = spk
+    segs.append({"spk": spk, "start": round(t, 3), "end": round(t + d, 3), "text": " ".join(w for w in [clean(text)] for d in [0])}); t += d; prev = spk
 mix = np.zeros(int((t + 0.3) * SR), np.float32)
 for st, seg in outbuf: i = int(st * SR); mix[i:i + len(seg)] += seg
 wwav(f"{out}/voice.wav", mix)

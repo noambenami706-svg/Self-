@@ -8,7 +8,7 @@ keep, cur, cut = [], 0.0, 0.0
 for a, b in zip(st, en):
     if a < 0.05: continue
     if b - a > cap:
-        mid = (a + b) / 2; keep.append((cur, mid - cap / 2)); cur = mid + cap / 2; cut += (b - a) - cap
+        keep.append((cur, a + cap / 2)); cur = b - cap / 2; cut += (b - a) - cap
 keep.append((cur, len(x) / SR))
 f = int(0.012 * SR); parts = []
 for a, b in keep:
