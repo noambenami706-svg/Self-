@@ -29,7 +29,7 @@ export function makeOAuthClient(redirectUri?: string): OAuth2Client {
 
 let api: calendar_v3.Calendar | undefined;
 
-function getApi(): calendar_v3.Calendar {
+export function getApi(): calendar_v3.Calendar {
   if (api) return api;
   if (!googleConfigured()) throw new Error("יומן גוגל לא מחובר. מריצים במחשב: npm run google-auth");
   const auth = makeOAuthClient();

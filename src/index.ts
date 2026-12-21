@@ -21,6 +21,7 @@ import { ensureDefaultFolders, publishViewer, schedulePublish, siteConfigured } 
 import { pagesManual, setupSite } from "./site/setup.js";
 import { startInboxWatch } from "./site/inbox.js";
 import { healthPostUrl, startHealthWatch } from "./connectors/health/health.js";
+import { startLifeOsSync } from "./connectors/lifeos/sync.js";
 
 function status(ok: boolean, label: string, hint?: string) {
   console.log(`${ok ? "✅" : "⬜"} ${label}${!ok && hint ? `  ← ${hint}` : ""}`);
@@ -84,6 +85,7 @@ const startedAt = Math.floor(Date.now() / 1000) - 60;
 // אתר הרעיונות: תיקיות ברירת מחדל, ועדכון העמוד והנתונים בהפעלה (אחרי עדכון עיצוב למשל)
 await ensureDefaultFolders();
 startHealthWatch();
+startLifeOsSync();
 if (siteConfigured()) {
   startInboxWatch();
   void publishViewer()
