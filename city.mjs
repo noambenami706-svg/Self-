@@ -157,10 +157,12 @@ export function apply(patch) {
     if (!VIDEO_STATUS.includes(m.status)) errs.push(`videos[${i}].status: אחד מ-${VIDEO_STATUS.join('/')}`);
     if (m.file && !(/^outputs\/[\w./-]+\.mp4$/.test(m.file) && !m.file.includes('..') && fs.existsSync(at(m.file)))) errs.push(`videos[${i}].file: צריך mp4 קיים בתוך outputs/`);
     if (m.status === 'ready' && !m.file) errs.push(`videos[${i}]: סרטון מוכן חייב file`);
+    if (m.youtube && !/^[\w-]{11}$/.test(m.youtube)) errs.push(`videos[${i}].youtube: מזהה סרטון לא תקין`);
+    if (m.status === 'uploaded' && !m.youtube) errs.push(`videos[${i}]: סרטון שהועלה חייב youtube`);
     if (m.asset && !/^\/_blob\/[\w-]+$/.test(m.asset)) errs.push(`videos[${i}].asset: צריך להתחיל ב-/_blob/`);
     if (!old) s.videos.push(m);
   }
-  for (const k of Object.keys(patch.city || {})) if (!['focus', 'goal'].includes(k)) errs.push(`city.${k}: מותר לעדכן רק focus/goal`);
+  for (const k of Object.keys(patch.city || {})) if (!['focus', 'goal', 'channel'].includes(k)) errs.push(`city.${k}: מותר לעדכן רק focus/goal/channel`);
   if (errs.length) stop('לא נשמר כלום. לתיקון:\n- ' + errs.join('\n- '));
   if (patch.city) writeJson('city.json', { ...s.city, ...patch.city });
   if (patch.agents) writeJson('agents.json', s.agents);

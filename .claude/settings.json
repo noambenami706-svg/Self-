@@ -11,7 +11,8 @@
       "WebSearch",
       "WebFetch",
       "Bash(node city.mjs export)",
-      "Bash(node tools/render.mjs:*)"
+      "Bash(node tools/render.mjs:*)",
+      "Bash(node tools/youtube.mjs:*)"
     ]
   }
 }
