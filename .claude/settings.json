@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(node city.mjs status)",
+      "Bash(node city.mjs start:*)",
+      "Bash(node city.mjs apply:*)",
+      "Bash(node city.mjs finish)",
+      "Bash(node city.mjs sync)",
+      "Bash(node city.mjs snapshot)",
+      "Bash(node city.mjs import:*)",
+      "WebSearch",
+      "WebFetch"
+    ]
+  }
+}

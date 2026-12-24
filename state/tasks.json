@@ -1,0 +1,73 @@
+[
+  {
+    "id": "T-1",
+    "status": "done",
+    "created": 1,
+    "title": "לאתר הזדמנות שאפשר למכור השבוע",
+    "owner": "scout",
+    "outputs": [
+      "outputs/day-01/opportunity.md"
+    ],
+    "updated": 1
+  },
+  {
+    "id": "T-2",
+    "status": "done",
+    "created": 1,
+    "title": "דף פניות לדוגמה",
+    "owner": "builder",
+    "outputs": [
+      "outputs/day-01/lead-page.html"
+    ],
+    "updated": 1
+  },
+  {
+    "id": "T-3",
+    "status": "done",
+    "created": 1,
+    "title": "תסריט ל-15 השיחות הראשונות",
+    "owner": "marketer",
+    "outputs": [
+      "outputs/day-01/sales-kit.md"
+    ],
+    "updated": 1
+  },
+  {
+    "id": "T-4",
+    "status": "done",
+    "created": 1,
+    "title": "תמחור ותנאי עצירה",
+    "owner": "cfo",
+    "outputs": [
+      "outputs/day-01/pricing.md"
+    ],
+    "updated": 1
+  },
+  {
+    "id": "T-5",
+    "status": "doing",
+    "created": 1,
+    "title": "מחירון ישראלי לדפי נחיתה",
+    "owner": "scout",
+    "next": "למצוא 3 מחירים מפורסמים של פרילנסרים בארץ",
+    "updated": 1
+  },
+  {
+    "id": "T-6",
+    "status": "blocked",
+    "created": 1,
+    "title": "התאמת הדף לבעל המקצוע הראשון",
+    "owner": "builder",
+    "next": "צריך מהשותפים בעל מקצוע אחד שמסכים לראות דוגמה",
+    "updated": 1
+  },
+  {
+    "id": "T-7",
+    "status": "todo",
+    "created": 1,
+    "title": "5 השיחות הראשונות",
+    "owner": "marketer",
+    "next": "השותפים מתקשרים לפי התסריט ושולחים לשירה סיכום",
+    "updated": 1
+  }
+]

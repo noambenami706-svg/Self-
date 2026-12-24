@@ -1,0 +1,4 @@
+node_modules/
+dist/
+.city-me
+.DS_Store

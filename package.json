@@ -1,0 +1,14 @@
+{
+  "name": "shekel-city",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "start": "node city.mjs serve",
+    "day": "node city.mjs day",
+    "sync": "node city.mjs sync",
+    "status": "node city.mjs status",
+    "test": "node --test"
+  }
+}

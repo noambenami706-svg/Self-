@@ -1,0 +1,4 @@
+# יומנים שרק מוסיפים להם שורות: בהתנגשות Git שומר את השורות של שני השותפים
+state/feed.jsonl merge=union
+state/owners.jsonl merge=union
+* text=auto eol=lf
