@@ -64,10 +64,22 @@
   },
   {
     "id": "V-7",
-    "status": "script",
+    "status": "ready",
     "created": 1,
     "title": "In this town, every door you slam disappears",
-    "note": "תסריט מוכן ב-outputs/V-7. הבא: קולות, מקומות חדשים והפקה.",
-    "updated": "2026-12-24T11:33:05.416Z"
+    "note": "59 שניות, בלי מוזיקה בקובץ. מעלים מהטלפון ומוסיפים שם את השיר Numbers של TEMPOREX. לא להעלות אוטומטית.",
+    "updated": "2026-12-24T12:35:30.861Z",
+    "file": "outputs/V-7/video.mp4",
+    "asset": "/_blob/6e4ff105fc2e70d3416c2aaaddbf118d",
+    "approved": false,
+    "kids": false,
+    "synthetic": false,
+    "tags": [
+      "in this town",
+      "animation",
+      "story",
+      "shorts"
+    ],
+    "description": "In this town, every door you slam disappears. Forever.\nSo I slammed my last one. With me inside.\n\nOriginal story, characters and animation. Narrated with AI voices.\n\n#inthistown #animation #shorts"
   }
 ]
