@@ -9,5 +9,29 @@
     "file": "outputs/V-1/video.mp4",
     "asset": "/_blob/c6430f00dadc7e5ee74c3778a55c89da",
     "description": "The Moon vanishes. First the night goes dark, then the tides shrink, and then something much slower begins.\n\nAn original animated story with Pip, a very small hermit crab with a very small lantern. The tilt animation is an illustration, not a simulation.\n\nSources: NASA (Moon facts, tides), NOAA (tides), Laskar et al., Nature 1993, Astronomy, Space.com (on the 2011 study), Inside Science.\n\n#Shorts #Moon #Space"
+  },
+  {
+    "id": "V-2",
+    "status": "idea",
+    "created": 1,
+    "title": "Why is a day longer than a year on Venus?",
+    "note": "רות אישרה, הבא בתור. סיבוב מלא: 243 ימי ארץ, שנה: 225. חובה לדייק: מזריחה לזריחה עוברים רק 117 ימים, והשמש זורחת במערב. מקורות: https://science.nasa.gov/venus/venus-facts/ , https://spaceplace.nasa.gov/all-about-venus/ . לא אומת: כמה סרטונים דומים יש ביוטיוב.",
+    "updated": "2026-12-24T10:17:59.583Z"
+  },
+  {
+    "id": "V-3",
+    "status": "idea",
+    "created": 1,
+    "title": "If there are stars everywhere, why is the night dark?",
+    "note": "רות אישרה, אחרי נוגה. התשובה: ליקום יש גיל, ואור מרוב הכוכבים עוד לא הגיע; גם ההתפשטות תורמת. מקורות: https://www.scientificamerican.com/article/why-is-the-night-sky-dark/ , https://www.amnh.org/exhibitions/journey-to-the-stars/educator-resources/stars/olbers-paradox . לקרוא אותם במלואם לפני התסריט.",
+    "updated": "2026-12-24T10:17:59.583Z"
+  },
+  {
+    "id": "V-4",
+    "status": "killed",
+    "created": 1,
+    "title": "When you lose fat, where does it go?",
+    "note": "רות פסלה: הרבה תוכן קיים, הרבה פרסומות לתוספים סביבו, ונושא בריאות רגיש בכללי יוטיוב. מקור: https://pubmed.ncbi.nlm.nih.gov/25516540/",
+    "updated": "2026-12-24T10:17:59.583Z"
   }
 ]
