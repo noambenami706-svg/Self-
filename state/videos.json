@@ -81,5 +81,45 @@
       "shorts"
     ],
     "description": "In this town, every door you slam disappears. Forever.\nSo I slammed my last one. With me inside.\n\nOriginal story, characters and animation. Narrated with AI voices.\n\n#inthistown #animation #shorts"
+  },
+  {
+    "id": "V-8",
+    "status": "script",
+    "created": 1,
+    "title": "In this town, the sun only comes up if you say good morning",
+    "note": "תסריט מוכן ב-outputs/V-8. הבא: קולות, מקומות חדשים והפקה.",
+    "updated": "2026-12-24T13:13:58.794Z"
+  },
+  {
+    "id": "V-9",
+    "status": "killed",
+    "created": 1,
+    "title": "In this town, every promise ties you with a string",
+    "note": "כבר קיים, כמה גרסאות.",
+    "updated": "2026-12-24T13:13:58.733Z"
+  },
+  {
+    "id": "V-10",
+    "status": "killed",
+    "created": 1,
+    "title": "In this town, compliments make you taller",
+    "note": "כבר קיים, כמה גרסאות.",
+    "updated": "2026-12-24T13:13:58.733Z"
+  },
+  {
+    "id": "V-11",
+    "status": "killed",
+    "created": 1,
+    "title": "In this town, everything you lose ends up in one house",
+    "note": "יש כמה סרטונים קרובים על אבידות.",
+    "updated": "2026-12-24T13:13:58.733Z"
+  },
+  {
+    "id": "V-12",
+    "status": "killed",
+    "created": 1,
+    "title": "In this town, it only snows on lonely houses",
+    "note": "יש סרטונים קרובים מאוד.",
+    "updated": "2026-12-24T13:13:58.733Z"
   }
 ]
