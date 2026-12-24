@@ -84,11 +84,23 @@
   },
   {
     "id": "V-8",
-    "status": "script",
+    "status": "ready",
     "created": 1,
     "title": "In this town, the sun only comes up if you say good morning",
-    "note": "תסריט מוכן ב-outputs/V-8. הבא: קולות, מקומות חדשים והפקה.",
-    "updated": "2026-12-24T13:13:58.794Z"
+    "note": "51 שניות, בלי מוזיקה בקובץ. מעלים מהטלפון ומוסיפים שם את השיר Numbers של TEMPOREX. לא להעלות אוטומטית.",
+    "updated": "2026-12-24T14:29:14.909Z",
+    "file": "outputs/V-8/video.mp4",
+    "asset": "/_blob/630c3cb73366c1ac33682715a84f03cb",
+    "approved": false,
+    "kids": false,
+    "synthetic": false,
+    "tags": [
+      "in this town",
+      "animation",
+      "story",
+      "shorts"
+    ],
+    "description": "In this town, the sun only comes up if somebody says good morning to it.\nFor forty years, that was my grandpa. Then he lost his voice.\n\nOriginal story, characters and animation. Narrated with AI voices.\n\n#inthistown #animation #shorts"
   },
   {
     "id": "V-9",
