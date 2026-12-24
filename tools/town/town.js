@@ -108,7 +108,7 @@ const STAR = (() => { const n = 420, p = new Float32Array(n * 3); for (let i = 0
 function tree(x, z, s = 1, c = '#4fae55') { const g = group(scene, x, 0, z); g.scale.setScalar(s); box(g, .5, 1.8, .5, '#8a5a3c', 0, .9, 0, .08); box(g, 2.3, 1.5, 2.3, c, 0, 2.4, 0, .25); box(g, 1.6, 1.1, 1.6, c, .1, 3.5, 0, .22); box(g, .9, .7, .9, c, -.05, 4.25, .05, .18); return g; }
 function lamp(x, z) { const g = group(scene, x, 0, z); cyl(g, .07, .1, 3.4, '#3a3f58', 0, 1.7, 0, 10); const m = new T3.MeshStandardMaterial({ color: '#fff3cf', emissive: '#ffc45e', emissiveIntensity: 0 }); m.userData.k = 2.2; glowM.push(m); box(g, .42, .5, .42, m, 0, 3.6, 0, .1); box(g, .56, .1, .56, '#3a3f58', 0, 3.9, 0, .03); return g; }
 function house(o) { // פונה ל-z+ של הקבוצה
-  const { x = 0, z = 0, ry = 0, w = 6, h = 5, d = 6, wall = '#f6d9a8', roof = '#d95d4e', trim = '#fff7e6', door = '#8a4b38', flat, name, signBg = '#fff', signFg = '#333', awning } = o, g = group(scene, x, 0, z); g.rotation.y = ry;
+  const { x = 0, z = 0, ry = 0, w = 6, h = 5, d = 6, wall = '#f6d9a8', roof = '#d95d4e', trim = '#fff7e6', door = '#8a4b38', flat, name, signBg = '#fff', signFg = '#333', awning } = o, g = group(scene, x, 0, z); g.rotation.y = ry; houses.push({ g, w, h, d, x, z });
   box(g, w, h, d, wall, 0, h / 2, 0, .08); box(g, w + .15, .35, d + .15, trim, 0, .17, 0, .04);
   if (flat) { box(g, w + .4, .4, d + .4, roof, 0, h + .15, 0, .06); } else { const s = new T3.Shape(); s.moveTo(-w / 2 - .5, 0); s.lineTo(0, w * .42); s.lineTo(w / 2 + .5, 0); const m = add(g, new T3.ExtrudeGeometry(s, { depth: d + .9, bevelEnabled: false }), mat(roof), 0, h - .02, -d / 2 - .45); m.castShadow = true; box(g, .7, 1.5, .7, '#b0574b', w * .28, h + w * .3, -d * .2, .05); }
   box(g, 1.35, 2.45, .14, trim, 0, 1.22, d / 2, .04); box(g, 1.1, 2.25, .16, door, 0, 1.13, d / 2 + .03, .04); ball(g, .07, '#ffd35c', .38, 1.15, d / 2 + .14);
@@ -117,7 +117,7 @@ function house(o) { // פונה ל-z+ של הקבוצה
   if (awning) for (let i = 0; i < 8; i++) { const a = box(g, w / 8, .1, 1.5, i % 2 ? '#fff' : awning, -w / 2 + w / 16 + i * w / 8, 2.95, d / 2 + .68, .02); a.rotation.x = .38; }
   if (name) sign(g, name, Math.min(w * .82, 4.6), 1, signBg, signFg, 0, flat ? h - .55 : h - .75, d / 2 + .1); return g; }
 function cloud(x, y, z, s = 1, p = scene) { const g = group(p, x, y, z); g.scale.setScalar(s); const m = mat('#ffffff', { roughness: 1, emissive: '#cfdcff', emissiveIntensity: .38 }); [[3.4, 1.1, 2, 0, 0, 0], [1.9, 1.5, 1.7, -.5, .6, .1], [1.5, 1.1, 1.5, .9, .5, -.1], [1.4, .8, 1.5, -1.7, -.05, .1], [1.3, .75, 1.4, 1.8, -.08, 0]].forEach(a => { const b = box(g, a[0], a[1], a[2], m, a[3], a[4], a[5], .35); b.castShadow = false; }); return g; }
-function town() { // רחוב ראשי לאורך z, כיכר במרכז ובניין עירייה בקצה
+const houses = []; function town() { // רחוב ראשי לאורך z, כיכר במרכז ובניין עירייה בקצה
   box(scene, 420, 1, 420, '#7cc46a', 0, -.5, 0, .01); box(scene, 7, .1, 150, '#6b7186', 0, .0, -10, .01); for (const s of [-1, 1]) box(scene, 2.6, .2, 150, '#dcd3c4', s * 4.8, .03, -10, .04); for (let i = 0; i < 30; i++) box(scene, .22, .02, 1.7, '#f6e27a', 0, .06, 50 - i * 4, .005);
   const L = PI / 2, R = -PI / 2; house({ x: -9.6, z: 0, ry: L, w: 7, h: 5.4, d: 6, wall: '#ffd9b0', roof: '#c8553d', flat: true, name: 'BAKERY', signBg: '#8a3b2a', signFg: '#fff1d0', awning: '#e8584a' }); house({ x: 9.8, z: -1, ry: R, w: 9, h: 6.2, d: 6.4, wall: '#f29a8a', roof: '#6a4a78', flat: true, name: 'SCHOOL', signBg: '#fff6dd', signFg: '#6a3f78' });
   [[-9.6, -9.5, L, '#a9dcd2', '#3c7d8c'], [-9.6, -18.5, L, '#f7b7c6', '#a94f74'], [-9.6, -28, L, '#fce39a', '#d98a3d'], [9.6, -11.5, R, '#b9d4f7', '#46619f'], [9.6, -20.5, R, '#ffe0a3', '#c8553d'], [9.6, -29, R, '#c9e6a6', '#4f8a56'], [-9.6, 10, L, '#ffdcae', '#6a51a3'], [9.6, 10, R, '#fff0c9', '#3d7ec2'], [-9.6, 20, L, '#ffcf9e', '#a5533d'], [9.6, 20, R, '#a9dcd2', '#d95d4e']].forEach(([x, z, ry, wall, roof], i) => house({ x, z, ry, wall, roof, w: 6.4, h: 4.6 + (i % 3) * .8, d: 5.6, door: ['#8a4b38', '#3d6f8c', '#a2464a'][i % 3] }));
@@ -138,7 +138,7 @@ function tag(text, x, y, k, col = '#ffd94a', size = 90) { if (k <= 0) return; h2
 const toScreen = p => { const v = v3(p).project(cam); return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H]; };
 const vig = (() => { const g = h2.createRadialGradient(W / 2, H * .47, H * .3, W / 2, H * .47, H * .66); g.addColorStop(0, 'rgba(10,5,30,0)'); g.addColorStop(1, 'rgba(10,5,30,.42)'); return g; })();
 
-window.Town = { THREE: T3, scene, cam, ren, W, H, cl, lerp, sm, out, back, rnd, mat, box, ball, cyl, add, group, sign, canvasTex, person, mood, town, house, tree, lamp, cloud, look, mixA, tag, toScreen, balloonG, h2, WIN,
+window.Town = { THREE: T3, scene, cam, ren, W, H, cl, lerp, sm, out, back, rnd, mat, box, ball, cyl, add, group, sign, canvasTex, person, mood, town, houses, house, limbs: { mat, box }, tree, lamp, cloud, look, mixA, tag, toScreen, balloonG, h2, WIN,
   // shots: [[התחלה, סוף, (t, u) => {}]]. cast ו-props מוסתרים לפני כל פריים, וכל שוט מציג רק מה שהוא צריך.
   start({ dur, warp, timing, shots, cast, props = [], capColors = {}, capY, punch = [], shake = [], hot = [] }) {
     Object.assign(CAPC, capColors); HOT = new Set(hot); makeCaps(timing); const L = Object.fromEntries(timing.map(l => [l.id, l])); Town.L = L;

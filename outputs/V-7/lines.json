@@ -4,7 +4,7 @@
   "who": "kid",
   "voice": "pNInz6obpgDQGcFmaJgB",
   "text": "In this town, every door you slam disappears. Forever.",
-  "gap": 0.05,
+  "gap": 0.043,
   "pitch": 1.43,
   "speed": 1.08,
   "style": 0.5,
@@ -18,7 +18,8 @@
   "pitch": 1.43,
   "speed": 1.08,
   "style": 0.5,
-  "stability": 0.35
+  "stability": 0.35,
+  "gap": 0.068
  },
  {
   "id": "mayor",
@@ -28,7 +29,8 @@
   "pitch": 1.43,
   "speed": 1.08,
   "style": 0.5,
-  "stability": 0.35
+  "stability": 0.35,
+  "gap": 0.068
  },
  {
   "id": "bank",
@@ -38,14 +40,15 @@
   "pitch": 1.43,
   "speed": 1.08,
   "style": 0.5,
-  "stability": 0.35
+  "stability": 0.35,
+  "gap": 0.068
  },
  {
   "id": "me",
   "who": "kid",
   "voice": "pNInz6obpgDQGcFmaJgB",
   "text": "But me? I have a little sister.",
-  "gap": 0.25,
+  "gap": 0.212,
   "pitch": 1.43,
   "speed": 1.08,
   "style": 0.5,
@@ -59,14 +62,15 @@
   "pitch": 1.43,
   "speed": 1.08,
   "style": 0.5,
-  "stability": 0.35
+  "stability": 0.35,
+  "gap": 0.068
  },
  {
   "id": "fight",
   "who": "kid",
   "voice": "pNInz6obpgDQGcFmaJgB",
   "text": "Then we had the biggest fight ever. I yelled:",
-  "gap": 0.25,
+  "gap": 0.212,
   "pitch": 1.38,
   "speed": 1.08,
   "style": 0.5,
@@ -77,7 +81,7 @@
   "who": "kid",
   "voice": "pNInz6obpgDQGcFmaJgB",
   "text": "Leave me alone!",
-  "gap": 0.1,
+  "gap": 0.085,
   "style": 0.7,
   "pitch": 1.43,
   "speed": 1.08,
@@ -88,40 +92,31 @@
   "who": "kid",
   "voice": "pNInz6obpgDQGcFmaJgB",
   "text": "And I slammed my very last door. With me inside.",
-  "gap": 0.45,
+  "gap": 0.383,
   "pitch": 1.36,
   "speed": 1.08,
   "style": 0.5,
-  "stability": 0.35
+  "stability": 0.35,
+  "maxGap": 0.32
  },
  {
   "id": "alone",
   "who": "kid",
   "voice": "pNInz6obpgDQGcFmaJgB",
   "text": "Four walls. No door. It worked. I was alone.",
-  "gap": 0.4,
+  "gap": 0.34,
   "pitch": 1.33,
   "speed": 1.08,
   "style": 0.5,
-  "stability": 0.35
+  "stability": 0.35,
+  "maxGap": 0.24
  },
  {
   "id": "p1",
   "who": "kid",
   "voice": "pNInz6obpgDQGcFmaJgB",
-  "text": "Plan one: the window. I slammed that in June.",
-  "gap": 0.3,
-  "pitch": 1.43,
-  "speed": 1.08,
-  "style": 0.5,
-  "stability": 0.35
- },
- {
-  "id": "p2",
-  "who": "kid",
-  "voice": "pNInz6obpgDQGcFmaJgB",
-  "text": "Plan two: a spoon. The wall ate the spoon.",
-  "gap": 0.15,
+  "text": "I tried the window. I slammed that in June.",
+  "gap": 0.255,
   "pitch": 1.43,
   "speed": 1.08,
   "style": 0.5,
@@ -132,18 +127,19 @@
   "who": "kid",
   "voice": "pNInz6obpgDQGcFmaJgB",
   "text": "Day one: quiet. Nice. Day two: quiet. Day three... too quiet.",
-  "gap": 0.3,
+  "gap": 0.255,
   "pitch": 1.43,
   "speed": 1.08,
   "style": 0.5,
-  "stability": 0.35
+  "stability": 0.35,
+  "maxGap": 0.32
  },
  {
   "id": "scratch",
   "who": "kid",
   "voice": "pNInz6obpgDQGcFmaJgB",
   "text": "Then I heard scratching. On the other side of the wall was my sister. With a crayon.",
-  "gap": 0.5,
+  "gap": 0.425,
   "pitch": 1.36,
   "speed": 1.08,
   "style": 0.5,
@@ -154,7 +150,7 @@
   "who": "kid",
   "voice": "pNInz6obpgDQGcFmaJgB",
   "text": "She was drawing a door. It was purple. It was crooked. The handle was on the wrong side.",
-  "gap": 0.2,
+  "gap": 0.17,
   "pitch": 1.38,
   "speed": 1.08,
   "style": 0.5,
@@ -165,14 +161,14 @@
   "who": "mayor",
   "voice": "JBFqnCBsd6RMkjVDRZzb",
   "text": "That is not a real door.",
-  "gap": 0.3
+  "gap": 0.255
  },
  {
   "id": "knock1",
   "who": "sister",
   "voice": "EXAVITQu4vr4xnSDxMaL",
   "text": "He just has to knock.",
-  "gap": 0.35,
+  "gap": 0.297,
   "style": 0.5,
   "speed": 1.0
  },
@@ -181,7 +177,7 @@
   "who": "kid",
   "voice": "pNInz6obpgDQGcFmaJgB",
   "text": "So I knocked.",
-  "gap": 0.5,
+  "gap": 0.425,
   "pitch": 1.33,
   "speed": 1.08,
   "style": 0.5,
@@ -192,7 +188,7 @@
   "who": "kid",
   "voice": "pNInz6obpgDQGcFmaJgB",
   "text": "And it opened.",
-  "gap": 1.1,
+  "gap": 0.935,
   "pitch": 1.33,
   "speed": 1.08,
   "style": 0.5,
@@ -203,7 +199,7 @@
   "who": "kid",
   "voice": "pNInz6obpgDQGcFmaJgB",
   "text": "Now every door in town is drawn in crayon, and nobody slams them anymore.",
-  "gap": 0.9,
+  "gap": 0.55,
   "pitch": 1.43,
   "speed": 1.08,
   "style": 0.5,
@@ -214,7 +210,7 @@
   "who": "kid",
   "voice": "pNInz6obpgDQGcFmaJgB",
   "text": "Until yesterday. I ate her cake.",
-  "gap": 0.35,
+  "gap": 0.297,
   "pitch": 1.43,
   "speed": 1.08,
   "style": 0.5,
@@ -225,10 +221,11 @@
   "who": "kid",
   "voice": "pNInz6obpgDQGcFmaJgB",
   "text": "Has anybody seen the crayons?",
-  "gap": 1.0,
+  "gap": 0.55,
   "speed": 1.08,
   "pitch": 1.33,
   "style": 0.5,
-  "stability": 0.35
+  "stability": 0.35,
+  "maxGap": 0.32
  }
 ]
