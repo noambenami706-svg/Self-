@@ -19,6 +19,17 @@ export function studio(dur, seed = 7) {
     pop(t0, g = .16, f = 520) { let ph = 0; run(t0, .07, (i, t, u) => { ph += T * f * (1 + u * 1.3) / R; add(i, Math.sin(ph) * (1 - u) * g); }); },
     crickets(t0, d, g = .02) { run(t0, d, (i, t, u) => { const b = (t * 2.1) % 1; if (b < .4) add(i, Math.sin(T * 4300 * t) * Math.max(0, Math.sin(T * 32 * t)) * Math.sin(Math.PI * b / .4) * g * Math.min(1, t * 2) * Math.min(1, (d - t) * 3), .7); }); },
     wind(t0, d, g = .3) { let x = 0, y = 0; run(t0, d, (i, t) => { const k = .02 + .015 * Math.sin(t * 1.3); x += k * (rand() - x); y += k * (x - y); add(i, y * g * 5 * Math.min(1, t) * Math.min(1, (d - t) * 2)); }); },
+    // מנגינת הסדרה: ארפג'ו מינימלי וחולמני, 129 BPM, סי מינור. מקורי שלנו. mood: full | soft (לילה, רגש) | big (שיא)
+    bell(t0, m, g = .06, d = .9, p = 0) { const f = hz(m); run(t0, d * 1.6, (i, t) => { const e = Math.exp(-t * 4.2 / d) * Math.min(1, t * 700), w = 1 + .0022 * Math.sin(t * 5 + t0); add(i, (Math.sin(T * f * w * t + 1.5 * Math.exp(-t * 11) * Math.sin(T * f * 2 * t)) + .3 * Math.sin(T * f * 1.006 * t)) * e * g, p); }); },
+    theme(t0, t1, mood = 'full', g = 1, from = 0) {
+      const S16 = 60 / 129 / 4, C = [[35, [59, 62, 66, 69]], [31, [55, 59, 62, 66]], [38, [57, 62, 66, 69]], [33, [57, 61, 64, 69]]], A = [0, 2, 1, 3, 2, 1, 3, 1], HOOK = [[0, 78], [3, 81], [6, 78], [10, 76], [12, 74], [16, 74], [19, 78], [22, 76], [32, 81], [35, 83], [38, 81], [42, 78], [44, 76], [48, 76], [51, 73], [54, 74]];
+      const n0 = Math.ceil(from); for (let k = 0; t0 + k * S16 < t1 - .04; k++) { const t = t0 + k * S16, b = k + n0, q = b % 16, [bs, ch] = C[Math.floor(b / 16) % 4], fade = Math.min(1, (t1 - t) / .5), G = g * fade;
+        if (b % 2 === 0) { const m = ch[A[(b / 2) % 8]] + 12, pan = (b / 2) % 2 ? .5 : -.5; s.bell(t, m, .048 * G, .5, pan); if (mood !== 'soft') s.bell(t + S16 * 3, m, .014 * G, .4, -pan); }
+        for (const [h, m] of HOOK) if (b % 64 === h) { s.bell(t, m, (mood === 'soft' ? .036 : .058) * G, 1.1, .15); s.bell(t + S16 * 3, m, .02 * G, .9, -.7); s.bell(t + S16 * 6, m, .009 * G, .8, .7); if (mood === 'big') s.bell(t, m + 12, .025 * G, .8, -.3); }
+        if (q === 0) s.pad(t, Math.min(S16 * 16.5, t1 - t + .2), mood === 'soft' ? ch : ch.slice(0, 3), .011 * G);
+        if (mood !== 'soft') { if (q === 0 || q === 6 || q === 10) s.bass(t, bs, (q ? .15 : .21) * G, S16 * (q ? 3 : 5)); if (q % 4 === 0) s.kick(t, .2 * G); if (q === 4 || q === 12) s.clap(t, .075 * G); if (b % 2) s.hat(t, .022 * G); } }
+      return n0 + Math.round((t1 - t0) / S16); // הצעד הבא, כדי שהמנגינה תמשיך מאותו מקום אחרי מעבר
+    },
     mute(t0, d) { run(t0, d, i => { if (i < N) { L[i] = 0; Q[i] = 0; } }); },
     save(file, peak = .8) { for (const [d, g] of [[.083, .16], [.137, .1]]) { const o = Math.floor(d * R); for (let i = N - 1; i >= o; i--) { const l = L[i - o]; L[i] += Q[i - o] * g; Q[i] += l * g; } } let pk = 1e-6; for (let i = 0; i < N; i++) { L[i] = Math.tanh(L[i] * 1.2); Q[i] = Math.tanh(Q[i] * 1.2); pk = Math.max(pk, Math.abs(L[i]), Math.abs(Q[i])); }
       const B = Buffer.alloc(44 + N * 4); B.write('RIFF'); B.writeUInt32LE(36 + N * 4, 4); B.write('WAVEfmt ', 8); B.writeUInt32LE(16, 16); B.writeUInt16LE(1, 20); B.writeUInt16LE(2, 22); B.writeUInt32LE(R, 24); B.writeUInt32LE(R * 4, 28); B.writeUInt16LE(4, 32); B.writeUInt16LE(16, 34); B.write('data', 36); B.writeUInt32LE(N * 4, 40);

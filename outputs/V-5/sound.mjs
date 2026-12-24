@@ -1,19 +1,16 @@
 // המוזיקה והאפקטים של הפרק. node outputs/V-5/sound.mjs out.wav
+import fs from 'node:fs';
 import { studio } from '../../tools/sound.mjs';
-const s = studio(66.9), B = 60 / 126;
-// לולאה שובבה, עם תפקיד קטן שמשתנה לפי הקטע
-const CH = [[48, [60, 64, 67, 72]], [45, [57, 60, 64, 69]], [53, [60, 65, 69, 72]], [55, [59, 62, 67, 71]]];
-function groove(t0, t1, o = {}) { const { up = 0, g = 1, drums = 1 } = o; for (let k = 0; t0 + k * B / 2 < t1 - .05; k++) { const t = t0 + k * B / 2, [b, n] = CH[Math.floor(k / 8) % 4], q = k % 8; if (q % 4 === 0) s.bass(t, b + up, .17 * g); if (q === 3 || q === 6) s.bass(t, b + 7 + up, .11 * g); s.pluck(t, n[[0, 2, 1, 3, 2, 1, 3, 2][q]] + 12 + up, (q % 2 ? .04 : .06) * g, .3, q % 2 ? .6 : -.6); if (drums) { if (q % 4 === 0) s.kick(t, .26 * g); if (q % 4 === 2) s.clap(t, .12 * g); s.hat(t + B / 4, .035 * g); } } }
-groove(0, 20.2); groove(26.7, 35.6, { up: 2 }); groove(35.62, 41.3, { up: 5, g: 1.05 });
-s.crickets(20.4, 6.2); s.pad(20.4, 3.6, [45, 57, 60, 64], .03); s.pad(24, 2.7, [41, 53, 57, 60, 64], .03); s.pluck(20.6, 76, .05, 1.2); s.pluck(21.9, 72, .05, 1.2); s.pluck(23.3, 69, .06, 1.4); s.pluck(25.1, 76, .05, 1.2); s.pluck(25.8, 81, .06, 1.6);
-s.wind(41.2, 12.4, .35); s.pad(41.4, 3.7, [53, 60, 64, 69], .036); s.pad(45, 3, [50, 57, 60, 65], .034); [72, 76, 79, 76].forEach((n, i) => s.pluck(41.8 + i * .8, n, .05, 1.4)); s.pluck(45.2, 74, .05, 1.4); s.pluck(47.7, 72, .05, 1.6); s.pluck(48.9, 69, .05, 1.8);
-s.pad(51.5, 2.2, [48, 55, 60, 64, 67], .042); [72, 76, 79, 84].forEach((n, i) => s.pluck(51.9 + i * .4, n, .06, 1.5)); s.pad(53.6, 4.4, [53, 60, 65, 69, 72], .036); [77, 81, 84, 88, 84, 81].forEach((n, i) => s.pluck(55.8 + i * .33, n, .055, 1.2));
-groove(58.12, 63.8, { up: 0, g: .9 });
-// אפקטים. עלייה: צליל מחליק. נפילה: הפוך
-const rise = (t, g = .15) => { s.pop(t, .16); s.slide(t + .03, 300, 780, .42, g, 10); };
-rise(2.7); rise(6.22); rise(10.07); s.whoosh(11.9, .8, .4); s.pop(12.85); s.slide(13.15, 1100, 260, .7, .09); for (const t of [17.8, 18.1, 18.4]) s.slide(t, 900, 1500, .07, .09); s.pop(19.25, .2, 300); s.pop(19.72, .1, 700);
-s.pop(25.25, .12, 400); s.pop(25.75, .16, 560); s.whoosh(27.75, .7, .35); for (const t of [29.3, 29.92, 30.54]) { s.thud(t, .2, 120); s.slide(t + .02, 180, 420, .26, .13, 14); } s.thud(31.16, .3, 120); s.slide(31.17, 220, 1500, .85, .15, 18);
-for (let i = 0; i < 40; i += 2) s.pop(33 + i * .022, .07, 420 + (i * 37) % 300); s.whoosh(34.8, .9, .35); for (const t of [38.05, 38.95, 39.85]) s.whoosh(t - .15, .4, .3, .06, .25);
-s.pop(50.97, .05, 900); s.slide(54.32, 760, 200, .4, .14); s.slide(55.32, 860, 230, .4, .14); const rnd = n => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); }; for (let i = 0; i < 17; i++) s.thud(56.35 + rnd(i + 11) * 1.35, .17, 60 + i * 3);
-s.thud(63.86, .0); rise(64.97, .2); s.pop(65.4, .18, 640); s.pluck(66, 72, .09, .5); s.pluck(66.12, 76, .09, .5); s.pluck(66.24, 79, .1, .7);
+const window = {}; new Function('window', fs.readFileSync(new URL('timing.js', import.meta.url), 'utf8'))(window);
+const W = window.WARP, w = x => { let i = 1; while (i < W.length - 1 && x > W[i][0]) i++; const [a, b] = [W[i - 1], W[i]]; return a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]); }; // זמן בשוטים -> זמן בסרטון
+const s0 = studio(W.at(-1)[1]), M = s0, s = new Proxy(s0, { get: (o, k) => k === 'save' ? o.save : (t, ...a) => o[k](w(t), ...a) });
+let n = M.theme(0, w(20.25)); n = M.theme(w(20.3), w(26.7), 'soft', 1, Math.ceil(n / 16) * 16); n = M.theme(w(26.7), w(35.62), 'full', 1, 0); n = M.theme(w(35.62), w(41.35), 'big', 1.05, n);
+n = M.theme(w(41.45), w(49.6), 'soft', .95, 0); M.theme(w(52), w(58.1), 'big', .9, 0); M.theme(w(58.12), w(63.86), 'full', 1, 32);
+s.crickets(20.4, 4.8); M.wind(w(41.2), w(53.4) - w(41.2), .1);
+const rise = (t, g = .13) => { s.pop(t, .15); s.slide(t + .03, 300, 780, .36, g, 10); }, rnd = n => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
+rise(2.7); rise(6.22); rise(10.07); s.whoosh(11.9, .6, .35); s.pop(12.85); s.slide(13.15, 1100, 260, .55, .08); for (const t of [17.8, 18.1, 18.4]) s.slide(t, 900, 1500, .07, .08); s.pop(19.25, .18, 300); s.pop(19.72, .1, 700);
+s.pop(25.25, .12, 400); s.pop(25.75, .16, 560); s.whoosh(27.75, .55, .32); for (const t of [29.3, 29.92, 30.54]) { s.thud(t, .2, 120); s.slide(t + .02, 180, 420, .22, .11, 14); } s.thud(31.16, .28, 120); s.slide(31.17, 220, 1500, .7, .13, 18);
+for (let i = 0; i < 40; i += 2) s.pop(33 + i * .022, .06, 420 + (i * 37) % 300); s.whoosh(34.8, .75, .32); for (const t of [38.05, 38.95, 39.85]) s.whoosh(t - .15, .35, .28, .06, .25);
+s.pop(50.97, .05, 900); s.slide(54.32, 760, 200, .34, .12); s.slide(55.32, 860, 230, .34, .12); for (let i = 0; i < 17; i++) s.thud(56.35 + rnd(i + 11) * 1.35, .15, 60 + i * 3);
+rise(64.97, .18); s.pop(65.4, .16, 640); for (const [i, m] of [74, 78, 83].entries()) M.bell(w(65.95) + i * .11, m, .09, .9);
 s.save(process.argv[2]);

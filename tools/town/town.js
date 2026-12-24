@@ -140,10 +140,11 @@ const vig = (() => { const g = h2.createRadialGradient(W / 2, H * .47, H * .3, W
 
 window.Town = { THREE: T3, scene, cam, ren, W, H, cl, lerp, sm, out, back, rnd, mat, box, ball, cyl, add, group, sign, canvasTex, person, mood, town, house, tree, lamp, cloud, look, mixA, tag, toScreen, balloonG, h2, WIN,
   // shots: [[התחלה, סוף, (t, u) => {}]]. cast ו-props מוסתרים לפני כל פריים, וכל שוט מציג רק מה שהוא צריך.
-  start({ dur, timing, shots, cast, props = [], capColors = {}, capY }) {
+  start({ dur, warp, timing, shots, cast, props = [], capColors = {}, capY }) {
     Object.assign(CAPC, capColors); makeCaps(timing); const L = Object.fromEntries(timing.map(l => [l.id, l])); Town.L = L;
-    Town.talk = (id, t) => { const l = L[id], w = l && l.words.find(w => t >= w.s && t < w.e); return w ? .35 + .6 * Math.abs(Math.sin((t - w.s) * 17)) : 0; };
-    window.DURATION = dur; window.seek = t => { h2.clearRect(0, 0, W, H); h2.fillStyle = vig; h2.fillRect(0, 0, W, H); for (const c of Object.values(cast)) c.root.visible = false; for (const p of props) p.visible = false; const s = shots.find(s => t >= s[0] && t < s[1]) || shots.at(-1); s[2](t, cl((t - s[0]) / (s[1] - s[0]))); ren.render(scene, cam); captions(t, typeof capY === 'function' ? capY(t) : capY); };
+    let NOW = 0; const old = n => { if (!warp) return n; let i = 1; while (i < warp.length - 1 && n > warp[i][1]) i++; const [a, b] = [warp[i - 1], warp[i]]; return a[0] + (b[0] - a[0]) * (n - a[1]) / (b[1] - a[1] || 1); }; // warp: [[זמן בשוטים, זמן בקריינות]]
+    Town.talk = (id, t) => { if (warp) t = NOW; const l = L[id], w = l && l.words.find(w => t >= w.s && t < w.e); return w ? .35 + .6 * Math.abs(Math.sin((t - w.s) * 17)) : 0; };
+    window.DURATION = dur; window.seek = n => { NOW = n; const t = Math.min(old(n), warp ? warp.at(-1)[0] - .001 : n); h2.clearRect(0, 0, W, H); h2.fillStyle = vig; h2.fillRect(0, 0, W, H); for (const c of Object.values(cast)) c.root.visible = false; for (const p of props) p.visible = false; const s = shots.find(s => t >= s[0] && t < s[1]) || shots.at(-1); s[2](t, cl((t - s[0]) / (s[1] - s[0]))); ren.render(scene, cam); captions(n, typeof capY === 'function' ? capY(t) : capY); };
     seek(0);
   } };
 })();

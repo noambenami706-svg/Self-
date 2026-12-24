@@ -2,118 +2,163 @@
  {
   "id": "rule",
   "who": "kid",
-  "voice": "TX3LPaxmHKxFdv7VOQHJ",
+  "voice": "pNInz6obpgDQGcFmaJgB",
   "text": "In this town, every door you slam disappears. Forever.",
   "gap": 0.05,
-  "rate": 1.12
+  "pitch": 1.43,
+  "speed": 1.08,
+  "style": 0.5,
+  "stability": 0.35
  },
  {
   "id": "baker",
   "who": "kid",
-  "voice": "TX3LPaxmHKxFdv7VOQHJ",
+  "voice": "pNInz6obpgDQGcFmaJgB",
   "text": "You see, the baker slammed his oven. Now the bread just walks out.",
-  "rate": 1.12
+  "pitch": 1.43,
+  "speed": 1.08,
+  "style": 0.5,
+  "stability": 0.35
  },
  {
   "id": "mayor",
   "who": "kid",
-  "voice": "TX3LPaxmHKxFdv7VOQHJ",
+  "voice": "pNInz6obpgDQGcFmaJgB",
   "text": "The mayor slammed his car. Now he waves a lot.",
-  "rate": 1.12
+  "pitch": 1.43,
+  "speed": 1.08,
+  "style": 0.5,
+  "stability": 0.35
  },
  {
   "id": "bank",
   "who": "kid",
-  "voice": "TX3LPaxmHKxFdv7VOQHJ",
+  "voice": "pNInz6obpgDQGcFmaJgB",
   "text": "And the bank slammed the vault. It's a very friendly bank now.",
-  "rate": 1.12
+  "pitch": 1.43,
+  "speed": 1.08,
+  "style": 0.5,
+  "stability": 0.35
  },
  {
   "id": "me",
   "who": "kid",
-  "voice": "TX3LPaxmHKxFdv7VOQHJ",
+  "voice": "pNInz6obpgDQGcFmaJgB",
   "text": "But me? I have a little sister.",
   "gap": 0.25,
-  "rate": 1.12
+  "pitch": 1.43,
+  "speed": 1.08,
+  "style": 0.5,
+  "stability": 0.35
  },
  {
   "id": "cake",
   "who": "kid",
-  "voice": "TX3LPaxmHKxFdv7VOQHJ",
+  "voice": "pNInz6obpgDQGcFmaJgB",
   "text": "She ate my cake, so I slammed the fridge. She drew on my homework, so I slammed the bathroom. That was a mistake.",
-  "rate": 1.12
+  "pitch": 1.43,
+  "speed": 1.08,
+  "style": 0.5,
+  "stability": 0.35
  },
  {
   "id": "fight",
   "who": "kid",
-  "voice": "TX3LPaxmHKxFdv7VOQHJ",
+  "voice": "pNInz6obpgDQGcFmaJgB",
   "text": "Then we had the biggest fight ever. I yelled:",
   "gap": 0.25,
-  "rate": 1.08
+  "pitch": 1.38,
+  "speed": 1.08,
+  "style": 0.5,
+  "stability": 0.35
  },
  {
   "id": "yell",
   "who": "kid",
-  "voice": "TX3LPaxmHKxFdv7VOQHJ",
+  "voice": "pNInz6obpgDQGcFmaJgB",
   "text": "Leave me alone!",
   "gap": 0.1,
-  "style": 0.7
+  "style": 0.7,
+  "pitch": 1.43,
+  "speed": 1.08,
+  "stability": 0.35
  },
  {
   "id": "last",
   "who": "kid",
-  "voice": "TX3LPaxmHKxFdv7VOQHJ",
+  "voice": "pNInz6obpgDQGcFmaJgB",
   "text": "And I slammed my very last door. With me inside.",
   "gap": 0.45,
-  "rate": 1.05
+  "pitch": 1.36,
+  "speed": 1.08,
+  "style": 0.5,
+  "stability": 0.35
  },
  {
   "id": "alone",
   "who": "kid",
-  "voice": "TX3LPaxmHKxFdv7VOQHJ",
+  "voice": "pNInz6obpgDQGcFmaJgB",
   "text": "Four walls. No door. It worked. I was alone.",
   "gap": 0.4,
-  "rate": 1.0
+  "pitch": 1.33,
+  "speed": 1.08,
+  "style": 0.5,
+  "stability": 0.35
  },
  {
   "id": "p1",
   "who": "kid",
-  "voice": "TX3LPaxmHKxFdv7VOQHJ",
+  "voice": "pNInz6obpgDQGcFmaJgB",
   "text": "Plan one: the window. I slammed that in June.",
   "gap": 0.3,
-  "rate": 1.12
+  "pitch": 1.43,
+  "speed": 1.08,
+  "style": 0.5,
+  "stability": 0.35
  },
  {
   "id": "p2",
   "who": "kid",
-  "voice": "TX3LPaxmHKxFdv7VOQHJ",
+  "voice": "pNInz6obpgDQGcFmaJgB",
   "text": "Plan two: a spoon. The wall ate the spoon.",
   "gap": 0.15,
-  "rate": 1.12
+  "pitch": 1.43,
+  "speed": 1.08,
+  "style": 0.5,
+  "stability": 0.35
  },
  {
   "id": "days",
   "who": "kid",
-  "voice": "TX3LPaxmHKxFdv7VOQHJ",
+  "voice": "pNInz6obpgDQGcFmaJgB",
   "text": "Day one: quiet. Nice. Day two: quiet. Day three... too quiet.",
   "gap": 0.3,
-  "rate": 1.02
+  "pitch": 1.43,
+  "speed": 1.08,
+  "style": 0.5,
+  "stability": 0.35
  },
  {
   "id": "scratch",
   "who": "kid",
-  "voice": "TX3LPaxmHKxFdv7VOQHJ",
+  "voice": "pNInz6obpgDQGcFmaJgB",
   "text": "Then I heard scratching. On the other side of the wall was my sister. With a crayon.",
   "gap": 0.5,
-  "rate": 1.03
+  "pitch": 1.36,
+  "speed": 1.08,
+  "style": 0.5,
+  "stability": 0.35
  },
  {
   "id": "draw",
   "who": "kid",
-  "voice": "TX3LPaxmHKxFdv7VOQHJ",
+  "voice": "pNInz6obpgDQGcFmaJgB",
   "text": "She was drawing a door. It was purple. It was crooked. The handle was on the wrong side.",
   "gap": 0.2,
-  "rate": 1.05
+  "pitch": 1.38,
+  "speed": 1.08,
+  "style": 0.5,
+  "stability": 0.35
  },
  {
   "id": "notreal",
@@ -134,41 +179,56 @@
  {
   "id": "knock2",
   "who": "kid",
-  "voice": "TX3LPaxmHKxFdv7VOQHJ",
+  "voice": "pNInz6obpgDQGcFmaJgB",
   "text": "So I knocked.",
   "gap": 0.5,
-  "rate": 1.0
+  "pitch": 1.33,
+  "speed": 1.08,
+  "style": 0.5,
+  "stability": 0.35
  },
  {
   "id": "open",
   "who": "kid",
-  "voice": "TX3LPaxmHKxFdv7VOQHJ",
+  "voice": "pNInz6obpgDQGcFmaJgB",
   "text": "And it opened.",
   "gap": 1.1,
-  "rate": 1.0
+  "pitch": 1.33,
+  "speed": 1.08,
+  "style": 0.5,
+  "stability": 0.35
  },
  {
   "id": "now",
   "who": "kid",
-  "voice": "TX3LPaxmHKxFdv7VOQHJ",
+  "voice": "pNInz6obpgDQGcFmaJgB",
   "text": "Now every door in town is drawn in crayon, and nobody slams them anymore.",
   "gap": 0.9,
-  "rate": 1.12
+  "pitch": 1.43,
+  "speed": 1.08,
+  "style": 0.5,
+  "stability": 0.35
  },
  {
   "id": "ate",
   "who": "kid",
-  "voice": "TX3LPaxmHKxFdv7VOQHJ",
+  "voice": "pNInz6obpgDQGcFmaJgB",
   "text": "Until yesterday. I ate her cake.",
   "gap": 0.35,
-  "rate": 1.05
+  "pitch": 1.43,
+  "speed": 1.08,
+  "style": 0.5,
+  "stability": 0.35
  },
  {
   "id": "end",
   "who": "kid",
-  "voice": "TX3LPaxmHKxFdv7VOQHJ",
+  "voice": "pNInz6obpgDQGcFmaJgB",
   "text": "Has anybody seen the crayons?",
   "gap": 1.0,
-  "speed": 1.0
+  "speed": 1.08,
+  "pitch": 1.33,
+  "style": 0.5,
+  "stability": 0.35
  }
 ]
