@@ -161,9 +161,11 @@ const hasRemote = () => !NO_GIT && tryGit('remote', 'get-url', 'origin').ok;
 function commit(msg, ...paths) {
   if (NO_GIT) return false;
   const p = paths.filter(x => fs.existsSync(at(x)));
+  if (!p.length) return false;
   git('add', '--', ...p);
-  if (tryGit('diff', '--cached', '--quiet', '--', ...p).ok) return false;
-  git('commit', '-q', '-m', msg, '--', ...p);
+  const changed = git('diff', '--cached', '--name-only', '-z', '--', ...p).split('\0').filter(Boolean);
+  if (!changed.length) return false;
+  git('commit', '-q', '-m', msg, '--', ...changed);
   return true;
 }
 function pull() {
