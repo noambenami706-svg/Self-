@@ -1,30 +1,30 @@
 [
   {
     "id": "V-1",
-    "status": "ready",
+    "status": "killed",
     "created": 2,
     "title": "What if the Moon disappeared tonight?",
-    "note": "46 שניות, אנגלית, עם קריינות וכתוביות. מחכה לצפייה שלכם.",
-    "updated": "2026-12-24T10:42:51.647Z",
+    "note": "הוצא מהתור כשהוחלף הכיוון. הקובץ נשמר ב-outputs/V-1.",
+    "updated": "2026-12-24T11:31:46.299Z",
     "file": "outputs/V-1/video.mp4",
     "asset": "/_blob/8ff591a04cc7386203e27187916b1362",
     "description": "The Moon vanishes. First the night goes dark, then the tides shrink, and then something much slower begins.\n\nAn original animated story with Pip, a very small hermit crab with a very small lantern. The tilt animation is an illustration, not a simulation.\n\nSources: NASA (Moon facts, tides), NOAA (tides), Laskar et al., Nature 1993, Astronomy, Space.com (on the 2011 study), Inside Science.\n\n#Shorts #Moon #Space"
   },
   {
     "id": "V-2",
-    "status": "idea",
+    "status": "killed",
     "created": 1,
     "title": "Why is a day longer than a year on Venus?",
-    "note": "רות אישרה, הבא בתור. סיבוב מלא: 243 ימי ארץ, שנה: 225. חובה לדייק: מזריחה לזריחה עוברים רק 117 ימים, והשמש זורחת במערב. מקורות: https://science.nasa.gov/venus/venus-facts/ , https://spaceplace.nasa.gov/all-about-venus/ . לא אומת: כמה סרטונים דומים יש ביוטיוב.",
-    "updated": "2026-12-24T10:17:59.583Z"
+    "note": "סרטון הסבר. הוחלף הכיוון.",
+    "updated": "2026-12-24T11:31:46.299Z"
   },
   {
     "id": "V-3",
-    "status": "idea",
+    "status": "killed",
     "created": 1,
     "title": "If there are stars everywhere, why is the night dark?",
-    "note": "רות אישרה, אחרי נוגה. התשובה: ליקום יש גיל, ואור מרוב הכוכבים עוד לא הגיע; גם ההתפשטות תורמת. מקורות: https://www.scientificamerican.com/article/why-is-the-night-sky-dark/ , https://www.amnh.org/exhibitions/journey-to-the-stars/educator-resources/stars/olbers-paradox . לקרוא אותם במלואם לפני התסריט.",
-    "updated": "2026-12-24T10:17:59.583Z"
+    "note": "סרטון הסבר. הוחלף הכיוון.",
+    "updated": "2026-12-24T11:31:46.299Z"
   },
   {
     "id": "V-4",
@@ -33,5 +33,41 @@
     "title": "When you lose fat, where does it go?",
     "note": "רות פסלה: הרבה תוכן קיים, הרבה פרסומות לתוספים סביבו, ונושא בריאות רגיש בכללי יוטיוב. מקור: https://pubmed.ncbi.nlm.nih.gov/25516540/",
     "updated": "2026-12-24T10:17:59.583Z"
+  },
+  {
+    "id": "V-5",
+    "status": "ready",
+    "created": 1,
+    "title": "In this town, \"I'm fine\" makes you float",
+    "file": "outputs/V-5/video.mp4",
+    "asset": "/_blob/9d85f93ea9c98393409f2c88ad0d1685",
+    "approved": true,
+    "kids": false,
+    "synthetic": false,
+    "note": "67 שניות. הפרק הראשון בכיוון החדש.",
+    "tags": [
+      "in this town",
+      "animation",
+      "story",
+      "shorts"
+    ],
+    "description": "In this town, every time you lie and say \"I'm fine\", you float one foot higher.\nThen one night, Dad's shoes were by the door. But no Dad.\n\nOriginal story, characters and animation. Narrated with AI voices.\n\n#inthistown #animation #shorts",
+    "updated": "2026-12-24T11:31:46.299Z"
+  },
+  {
+    "id": "V-6",
+    "status": "idea",
+    "created": 1,
+    "title": "In this town, your shadow shows what you really feel",
+    "note": "רות אישרה, הבא בתור. כולם מחייכים והצל שלהם עושה את האמת. הצל של הילד הכי מצחיק בכיתה יושב לבד. טוויסט: הילד לא מתקן אותו, הוא נותן לצל שלו לשבת לידו. לבדוק שלא עשו כבר.",
+    "updated": "2026-12-24T11:31:46.299Z"
+  },
+  {
+    "id": "V-7",
+    "status": "idea",
+    "created": 1,
+    "title": "In this town, every door you slam disappears",
+    "note": "רות אישרה, אחרי הצללים. ילד שטורק דלתות נשאר בחדר בלי דלת. אחותו מציירת לו דלת על הקיר. לבדוק שלא עשו כבר.",
+    "updated": "2026-12-24T11:31:46.299Z"
   }
 ]
