@@ -1,0 +1,182 @@
+[
+ {
+  "id": "rule",
+  "who": "kid",
+  "voice": "TX3LPaxmHKxFdv7VOQHJ",
+  "text": "In this town, every time you lie and say \"I'm fine\", you float one foot higher.",
+  "gap": 0.05,
+  "rate": 1.12
+ },
+ {
+  "id": "baker1",
+  "who": "kid",
+  "voice": "TX3LPaxmHKxFdv7VOQHJ",
+  "text": "You see, the baker burned all his bread.",
+  "rate": 1.12
+ },
+ {
+  "id": "baker2",
+  "who": "baker",
+  "voice": "pqHfZKP75CvOlQylNhV4",
+  "text": "I'm fine!",
+  "style": 0.7
+ },
+ {
+  "id": "teach1",
+  "who": "kid",
+  "voice": "TX3LPaxmHKxFdv7VOQHJ",
+  "text": "The teacher has thirty-two kids. On a Monday.",
+  "rate": 1.12
+ },
+ {
+  "id": "teach2",
+  "who": "teacher",
+  "voice": "EXAVITQu4vr4xnSDxMaL",
+  "text": "I'm fine!",
+  "style": 0.7
+ },
+ {
+  "id": "mayor",
+  "who": "kid",
+  "voice": "TX3LPaxmHKxFdv7VOQHJ",
+  "text": "And the mayor? Nobody has seen the mayor since the election.",
+  "rate": 1.12
+ },
+ {
+  "id": "me",
+  "who": "kid",
+  "voice": "TX3LPaxmHKxFdv7VOQHJ",
+  "text": "But me? I never floated. Because I complain about everything. My sock is wet. My soup is looking at me.",
+  "gap": 0.25,
+  "rate": 1.12
+ },
+ {
+  "id": "shoes",
+  "who": "kid",
+  "voice": "TX3LPaxmHKxFdv7VOQHJ",
+  "text": "Then one night, I found my dad's shoes by the door. But no dad.",
+  "gap": 0.3,
+  "rate": 1.05
+ },
+ {
+  "id": "up",
+  "who": "kid",
+  "voice": "TX3LPaxmHKxFdv7VOQHJ",
+  "text": "So I looked up. He was higher than the mayor.",
+  "gap": 0.25,
+  "rate": 1.05
+ },
+ {
+  "id": "p1",
+  "who": "kid",
+  "voice": "TX3LPaxmHKxFdv7VOQHJ",
+  "text": "Plan one: a ladder. Too short.",
+  "gap": 0.25,
+  "rate": 1.12
+ },
+ {
+  "id": "p2",
+  "who": "kid",
+  "voice": "TX3LPaxmHKxFdv7VOQHJ",
+  "text": "Plan two: a trampoline. Too bouncy!",
+  "gap": 0.12,
+  "rate": 1.12
+ },
+ {
+  "id": "p3",
+  "who": "kid",
+  "voice": "TX3LPaxmHKxFdv7VOQHJ",
+  "text": "Plan three: forty balloons, and grandma's chair.",
+  "gap": 0.3,
+  "rate": 1.12
+ },
+ {
+  "id": "rise",
+  "who": "kid",
+  "voice": "TX3LPaxmHKxFdv7VOQHJ",
+  "text": "The whole town came out to watch. I went past the baker. Past the teacher. Past the mayor.",
+  "gap": 0.2,
+  "rate": 1.12
+ },
+ {
+  "id": "him",
+  "who": "mayor",
+  "voice": "JBFqnCBsd6RMkjVDRZzb",
+  "text": "Good evening.",
+  "gap": 0.1
+ },
+ {
+  "id": "cloud",
+  "who": "kid",
+  "voice": "TX3LPaxmHKxFdv7VOQHJ",
+  "text": "And there was Dad, sitting on a cloud. I said, Dad... are you fine?",
+  "gap": 0.3,
+  "rate": 1.0
+ },
+ {
+  "id": "long",
+  "who": "kid",
+  "voice": "TX3LPaxmHKxFdv7VOQHJ",
+  "text": "He looked at me for a long time. And he said...",
+  "gap": 0.45,
+  "rate": 1.0
+ },
+ {
+  "id": "no",
+  "who": "dad",
+  "voice": "nPczCjzI2devNBz1zQrb",
+  "text": "No.",
+  "gap": 0.6,
+  "speed": 0.9,
+  "style": 0.2,
+  "stability": 0.6
+ },
+ {
+  "id": "down",
+  "who": "kid",
+  "voice": "TX3LPaxmHKxFdv7VOQHJ",
+  "text": "And he came down.",
+  "gap": 0.7,
+  "rate": 1.0
+ },
+ {
+  "id": "b3",
+  "who": "baker",
+  "voice": "pqHfZKP75CvOlQylNhV4",
+  "text": "Me neither!",
+  "gap": 0.35,
+  "style": 0.6
+ },
+ {
+  "id": "t3",
+  "who": "teacher",
+  "voice": "EXAVITQu4vr4xnSDxMaL",
+  "text": "Me neither!",
+  "gap": 0.05,
+  "style": 0.6
+ },
+ {
+  "id": "rain",
+  "who": "kid",
+  "voice": "TX3LPaxmHKxFdv7VOQHJ",
+  "text": "And that night, it rained people.",
+  "gap": 0.15,
+  "rate": 1.12
+ },
+ {
+  "id": "now",
+  "who": "kid",
+  "voice": "TX3LPaxmHKxFdv7VOQHJ",
+  "text": "Now nobody floats in this town anymore. Well... almost nobody. Dad asked if I was scared up there.",
+  "gap": 0.5,
+  "rate": 1.06
+ },
+ {
+  "id": "end",
+  "who": "kid",
+  "voice": "TX3LPaxmHKxFdv7VOQHJ",
+  "text": "I'm fine.",
+  "gap": 0.35,
+  "speed": 1.0
+ }
+]
