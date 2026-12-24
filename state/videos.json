@@ -1,10 +1,10 @@
 [
   {
     "id": "V-1",
-    "status": "idea",
+    "status": "script",
     "created": 2,
     "title": "What if the Moon disappeared tonight?",
-    "note": "לבדוק עובדות מול NASA: גאות ושפל, ציר כדור הארץ, לילות חשוכים",
-    "updated": "2026-12-24T09:09:07.204Z"
+    "note": "תסריט של 44 שניות מוכן ב-outputs/V-1/script.md. הבא: להכין את הסרטון.",
+    "updated": "2026-12-24T09:14:08.631Z"
   }
 ]
