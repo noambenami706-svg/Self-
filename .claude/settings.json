@@ -9,7 +9,9 @@
       "Bash(node city.mjs snapshot)",
       "Bash(node city.mjs import:*)",
       "WebSearch",
-      "WebFetch"
+      "WebFetch",
+      "Bash(node city.mjs export)",
+      "Bash(node tools/render.mjs:*)"
     ]
   }
 }

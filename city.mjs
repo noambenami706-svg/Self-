@@ -12,10 +12,12 @@ const NO_GIT = !!process.env.CITY_NO_GIT;
 const at = (...p) => path.join(ROOT, ...p);
 const now = () => new Date().toISOString();
 const uid = p => `${p}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
-const STALE_MS = 3 * 3600e3;
+const STALE_MS = 50 * 60e3; // משמרת שנתקעה משחררת את התור לפני המשמרת הבאה
+const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jerusalem' }).format(new Date());
 
 export const AGENTS = ['ceo', 'scout', 'builder', 'marketer', 'cfo'];
 const TASK_STATUS = ['todo', 'doing', 'review', 'blocked', 'done', 'killed'];
+const VIDEO_STATUS = ['idea', 'script', 'ready', 'uploaded', 'killed'];
 const KINDS = ['talk', 'thought', 'handoff', 'update'];
 
 class Stop extends Error {}
@@ -59,7 +61,7 @@ function listOutputs(dir = at('outputs'), out = []) {
 
 export const readState = () => ({
   city: readJson('city.json'), turn: readJson('turn.json'), agents: readJson('agents.json'),
-  tasks: readJson('tasks.json'), inbox: readJson('inbox.json'),
+  tasks: readJson('tasks.json'), inbox: readJson('inbox.json'), videos: readJson('videos.json'),
   feed: readLines('feed.jsonl').slice(-400), owners: readLines('owners.jsonl'), outputs: listOutputs(),
 });
 
@@ -69,10 +71,11 @@ export function cleanAction(a, state) {
   if (!['answer', 'message', 'money'].includes(type)) stop('סוג פעולה לא מוכר');
   if (!text) stop('חסר טקסט');
   if (text.length > 4000) stop('הטקסט ארוך מדי (עד 4000 תווים)');
-  if (!state.city.owners.some(o => o.id === a.by)) stop('שותף לא מוכר');
+  const by = String(a.by ?? '').trim();
+  if (!by || by.length > 30) stop('חסר שם');
   const okId = /^[\w-]{4,60}$/.test(a.id || '');
   const okAt = !Number.isNaN(Date.parse(a.at || ''));
-  const r = { id: okId ? a.id : uid('o'), at: okAt ? new Date(a.at).toISOString() : now(), by: a.by, type };
+  const r = { id: okId ? a.id : uid('o'), at: okAt ? new Date(a.at).toISOString() : now(), by, type };
   if (type === 'answer') {
     if (!state.inbox.some(q => q.id === a.ref)) stop('השאלה לא נמצאה');
     r.ref = a.ref;
@@ -104,7 +107,7 @@ const waiting = s => { // פעולות שאף סוכן עוד לא הגיב אל
 export function apply(patch) {
   const s = readState(), errs = [], day = s.city.day;
   if (!s.turn.by) stop('אין תור פתוח. הריצו קודם: node city.mjs start');
-  const known = ['feed', 'agents', 'tasks', 'inbox', 'city'];
+  const known = ['feed', 'agents', 'tasks', 'inbox', 'videos', 'city'];
   for (const k of Object.keys(patch)) if (!known.includes(k)) errs.push(`מפתח לא מוכר: ${k}`);
   const who = (id, w) => { if (AGENTS.includes(id)) return true; errs.push(`${w}: אין סוכן "${id}"`); return false; };
   const need = (v, w) => { if (typeof v !== 'string' || !v.trim()) errs.push(`${w}: חסר טקסט`); };
@@ -144,14 +147,28 @@ export function apply(patch) {
     who(t.from, `inbox[${i}].from`); need(t.question, `inbox[${i}].question`);
     s.inbox.push({ id: `Q-${++q}`, at: now(), day, from: t.from, question: t.question, why: t.why || '', options: t.options || [], recommend: t.recommend || '', status: 'open' });
   }
+  let v = Math.max(0, ...s.videos.map(t => +t.id.slice(2) || 0));
+  for (const [i, t] of (patch.videos || []).entries()) {
+    const old = t.id && s.videos.find(x => x.id === t.id);
+    if (t.id && !old) { errs.push(`videos[${i}]: אין סרטון ${t.id}`); continue; }
+    const m = old || { id: `V-${++v}`, status: 'idea', created: day };
+    Object.assign(m, t, { id: m.id, updated: now() });
+    need(m.title, `videos[${i}].title`);
+    if (!VIDEO_STATUS.includes(m.status)) errs.push(`videos[${i}].status: אחד מ-${VIDEO_STATUS.join('/')}`);
+    if (m.file && !(/^outputs\/[\w./-]+\.mp4$/.test(m.file) && !m.file.includes('..') && fs.existsSync(at(m.file)))) errs.push(`videos[${i}].file: צריך mp4 קיים בתוך outputs/`);
+    if (m.status === 'ready' && !m.file) errs.push(`videos[${i}]: סרטון מוכן חייב file`);
+    if (m.asset && !/^\/_blob\/[\w-]+$/.test(m.asset)) errs.push(`videos[${i}].asset: צריך להתחיל ב-/_blob/`);
+    if (!old) s.videos.push(m);
+  }
   for (const k of Object.keys(patch.city || {})) if (!['focus', 'goal'].includes(k)) errs.push(`city.${k}: מותר לעדכן רק focus/goal`);
   if (errs.length) stop('לא נשמר כלום. לתיקון:\n- ' + errs.join('\n- '));
   if (patch.city) writeJson('city.json', { ...s.city, ...patch.city });
   if (patch.agents) writeJson('agents.json', s.agents);
   if (patch.tasks) writeJson('tasks.json', s.tasks);
   if (patch.inbox) writeJson('inbox.json', s.inbox);
+  if (patch.videos) writeJson('videos.json', s.videos);
   appendLines('feed.jsonl', feed);
-  return `נשמר: ${feed.length} הודעות, ${(patch.tasks || []).length} משימות, ${(patch.inbox || []).length} שאלות`;
+  return `נשמר: ${feed.length} הודעות, ${(patch.tasks || []).length} משימות, ${(patch.inbox || []).length} שאלות, ${(patch.videos || []).length} סרטונים`;
 }
 
 // ---------- Git ----------
@@ -200,10 +217,10 @@ function start(by, talk) {
     if (turn.by !== by) stop(`התור תפוס: ${city.owners.find(o => o.id === turn.by)?.name} מריץ סבב מאז ${turn.at}. נסו אחר כך.`);
     return `ממשיכים את התור הפתוח שלך, יום ${city.day}`;
   }
-  const day = city.day + (talk ? 0 : 1);
-  writeJson('turn.json', { by, at: now(), kind: talk ? 'talk' : 'day' });
-  writeJson('city.json', { ...city, day });
-  if (commit(`עיר: ${by} פתח ${talk ? 'שיחה' : 'יום ' + day}`, 'state/turn.json', 'state/city.json')) {
+  const date = today(), day = city.day + (talk || city.date === date ? 0 : 1);
+  writeJson('turn.json', { by, at: now(), kind: talk ? 'talk' : 'shift' });
+  writeJson('city.json', { ...city, day, ...(!talk && { date }) });
+  if (commit(`עיר: ${by} פתח ${talk ? 'שיחה' : 'משמרת, יום ' + day}`, 'state/turn.json', 'state/city.json')) {
     const r = push();
     if (!r.ok) { // השותף הקדים אותנו: מחזירים את המצב לקדמותו
       git('reset', '-q', '--soft', 'HEAD~1');
@@ -212,7 +229,7 @@ function start(by, talk) {
       stop('לא הצלחתי לתפוס את התור (ייתכן שהשותף הקדים). נסו שוב:\n' + r.out);
     }
   }
-  return `התור שלך. יום ${day} נפתח.`;
+  return `התור שלך. יום ${day}, המשמרת נפתחה.`;
 }
 function finish() {
   const turn = readJson('turn.json'), city = readJson('city.json');
@@ -220,10 +237,10 @@ function finish() {
   readState();
   writeJson('city.json', { ...city, lastRun: { by: turn.by, at: now() } });
   writeJson('turn.json', { by: null, at: null, kind: null });
-  commit(`עיר: סיום יום ${city.day}`, 'state', 'outputs');
+  commit(`עיר: סיום משמרת, יום ${city.day}`, 'state', 'outputs');
   pull();
   const r = push(), left = waiting(readState()).length;
-  return (r.ok ? `יום ${city.day} נשמר${hasRemote() ? ' ונשלח ל-GitHub' : ''}.` : `נשמר מקומית, אבל השליחה נכשלה (הריצו npm run sync):\n${r.out}`)
+  return (r.ok ? `המשמרת נשמרה${hasRemote() ? ' ונשלח ל-GitHub' : ''}.` : `נשמר מקומית, אבל השליחה נכשלה (הריצו npm run sync):\n${r.out}`)
     + (left ? `\nשימו לב: ${left} פעולות של שותפים עדיין בלי תגובה (feed.re).` : '');
 }
 
@@ -238,6 +255,8 @@ function status() {
   if (!w.length) L.push('- אין');
   L.push('', '## שאלות פתוחות');
   for (const q of s.inbox.filter(q => q.status === 'open')) L.push(`- ${q.id} (${q.from})${answered.has(q.id) ? ' [נענתה]' : ' [ממתינה]'}: ${q.question}`);
+  L.push('', '## סרטונים');
+  for (const v of s.videos.filter(v => v.status !== 'killed')) L.push(`- ${v.id} [${v.status}] ${v.title}${v.file ? ' | ' + v.file : ''}${v.file && !v.asset ? ' | עוד לא הועלה לארטיפקט' : ''}`);
   L.push('', '## משימות חיות');
   for (const t of s.tasks.filter(t => !['done', 'killed'].includes(t.status))) L.push(`- ${t.id} [${t.status}] ${t.owner}: ${t.title}${t.next ? ' | הבא: ' + t.next : ''}`);
   L.push('', '## הודעות אחרונות');
@@ -251,6 +270,15 @@ function snapshot() { // גרסה לפרסום כארטיפקט: dist/index.html
   fs.copyFileSync(path.join(HERE, 'city/index.html'), at('dist/index.html'));
   fs.writeFileSync(at('dist/state.json'), JSON.stringify(readState(), null, 1));
   return `מוכן לפרסום: ${at('dist/index.html')} ו-${at('dist/state.json')}`;
+}
+function exportDb() { // מצב העיר כמסמך אחד לארטיפקט (city/state)
+  const { outputs, ...s } = readState();
+  s.feed = s.feed.slice(-50); s.owners = s.owners.slice(-100);
+  s.tasks = s.tasks.filter(t => !['done', 'killed'].includes(t.status)); s.videos = s.videos.filter(v => v.status !== 'killed');
+  s.inbox = s.inbox.filter(q => q.status === 'open'); s.pushed = now();
+  fs.mkdirSync(at('dist'), { recursive: true });
+  fs.writeFileSync(at('dist/db-state.json'), JSON.stringify(s));
+  return at('dist/db-state.json');
 }
 function importActions(file) { // פעולות שנשמרו בארטיפקט: מערך, {docs:[…]} או שורה לכל מסמך
   const raw = fs.readFileSync(file, 'utf8').trim();
@@ -295,6 +323,13 @@ export function serve(port = +(process.env.PORT || 4747)) {
           res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-store' });
           res.write('retry: 2000\n\n'); clients.add(res); req.on('close', () => clients.delete(res)); return;
         }
+        if (/^\/outputs\/[\w./-]+\.mp4$/.test(url) && !url.includes('..') && fs.existsSync(at(url))) {
+          const size = fs.statSync(at(url)).size, m = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range || '');
+          const from = m ? +m[1] : 0, to = m && m[2] ? Math.min(+m[2], size - 1) : size - 1;
+          if (from > to) { res.writeHead(416, { 'content-range': `bytes */${size}` }); return res.end(); }
+          res.writeHead(m ? 206 : 200, { 'content-type': 'video/mp4', 'accept-ranges': 'bytes', 'content-length': to - from + 1, ...(m && { 'content-range': `bytes ${from}-${to}/${size}` }) });
+          return fs.createReadStream(at(url), { start: from, end: to }).pipe(res);
+        }
         return send(404, { error: 'לא נמצא' });
       }
       if (req.method !== 'POST') return send(405, { error: 'לא נתמך' });
@@ -314,22 +349,23 @@ export function serve(port = +(process.env.PORT || 4747)) {
   return server;
 }
 
-function runDay() { // יום עבודה בלי חלון פתוח. ההרשאות מוגדרות ב-.claude/settings.json
+function runShift() { // יום עבודה בלי חלון פתוח. ההרשאות מוגדרות ב-.claude/settings.json
   const win = process.platform === 'win32';
-  const c = spawn('claude', ['-p', '/day', '--permission-mode', 'acceptEdits'], { cwd: ROOT, stdio: 'inherit', shell: win });
+  const c = spawn('claude', ['-p', '/shift', '--permission-mode', 'acceptEdits'], { cwd: ROOT, stdio: 'inherit', shell: win });
   c.on('error', () => { console.error('לא מצאתי את הפקודה claude. התקינו את Claude Code ונסו שוב.'); process.exit(1); });
   c.on('exit', code => process.exit(code ?? 1));
 }
 
 const HELP = `שקל סיטי
   npm start                      פותח את העיר בדפדפן (localhost:4747)
-  npm run day                    מריץ יום עבודה אוטונומי עם Claude Code
+  npm run shift                  מריץ משמרת אחת עם Claude Code
   npm run sync                   שולח ומושך תשובות דרך GitHub
   node city.mjs me p1|p2         מי אני במחשב הזה (פעם אחת)
   node city.mjs status           תמונת מצב לסוכנים
   node city.mjs start [--by p1] [--talk]   תופס את התור ופותח יום
   node city.mjs apply <file>     שומר עדכון של הסוכנים (JSON)
   node city.mjs finish           בודק, שומר, שולח ומשחרר את התור
+  node city.mjs export           מצב העיר כמסמך לארטיפקט
   node city.mjs snapshot         מכין את dist/ לפרסום כארטיפקט
   node city.mjs import <file>    קולט תשובות שנכתבו בארטיפקט`;
 
@@ -337,13 +373,14 @@ function main([cmd, ...a]) {
   const opt = k => { const i = a.indexOf('--' + k); return i < 0 ? undefined : a[i + 1]; };
   switch (cmd) {
     case 'serve': serve(); return;
-    case 'day': runDay(); return;
+    case 'shift': runShift(); return;
     case 'me': { const id = me(a[0]); fs.writeFileSync(at('.city-me'), id + '\n'); return `במחשב הזה אתם ${id}`; }
     case 'status': return status();
     case 'start': return start(opt('by'), a.includes('--talk'));
     case 'apply': return apply(JSON.parse(fs.readFileSync(a[0] && a[0] !== '-' ? a[0] : 0, 'utf8')));
     case 'finish': return finish();
     case 'sync': return sync();
+    case 'export': return exportDb();
     case 'snapshot': return snapshot();
     case 'import': return importActions(a[0]);
     default: return HELP;

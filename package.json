@@ -6,7 +6,7 @@
   "engines": { "node": ">=18" },
   "scripts": {
     "start": "node city.mjs serve",
-    "day": "node city.mjs day",
+    "shift": "node city.mjs shift",
     "sync": "node city.mjs sync",
     "status": "node city.mjs status",
     "test": "node --test"
