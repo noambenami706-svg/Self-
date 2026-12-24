@@ -1,0 +1,205 @@
+[
+ {
+  "id": "rule",
+  "who": "kid",
+  "voice": "pNInz6obpgDQGcFmaJgB",
+  "text": "In this town, the sun only comes up if somebody says good morning to it.",
+  "speed": 1.08,
+  "style": 0.5,
+  "stability": 0.35,
+  "pitch": 1.43,
+  "gap": 0.05
+ },
+ {
+  "id": "grandpa",
+  "who": "kid",
+  "voice": "pNInz6obpgDQGcFmaJgB",
+  "text": "For forty years, that was my grandpa. Five a.m. On the roof. In his slippers.",
+  "speed": 1.08,
+  "style": 0.5,
+  "stability": 0.35,
+  "pitch": 1.43
+ },
+ {
+  "id": "gm",
+  "who": "grandpa",
+  "voice": "pqHfZKP75CvOlQylNhV4",
+  "text": "Good morning!",
+  "gap": 0.08,
+  "style": 0.6
+ },
+ {
+  "id": "fame",
+  "who": "kid",
+  "voice": "pNInz6obpgDQGcFmaJgB",
+  "text": "The mayor gave him a medal. The baker gave him free bread. The rooster gave up and moved away.",
+  "speed": 1.08,
+  "style": 0.5,
+  "stability": 0.35,
+  "pitch": 1.43
+ },
+ {
+  "id": "me",
+  "who": "kid",
+  "voice": "pNInz6obpgDQGcFmaJgB",
+  "text": "But me? I am not a morning person.",
+  "speed": 1.08,
+  "style": 0.5,
+  "stability": 0.35,
+  "pitch": 1.43,
+  "gap": 0.2
+ },
+ {
+  "id": "lost",
+  "who": "kid",
+  "voice": "pNInz6obpgDQGcFmaJgB",
+  "text": "Then one night, Grandpa lost his voice.",
+  "speed": 1.08,
+  "style": 0.5,
+  "stability": 0.35,
+  "pitch": 1.36,
+  "gap": 0.25
+ },
+ {
+  "id": "dark",
+  "who": "kid",
+  "voice": "pNInz6obpgDQGcFmaJgB",
+  "text": "And the sun didn't come up.",
+  "speed": 1.08,
+  "style": 0.5,
+  "stability": 0.35,
+  "pitch": 1.33,
+  "gap": 0.2
+ },
+ {
+  "id": "try1",
+  "who": "kid",
+  "voice": "pNInz6obpgDQGcFmaJgB",
+  "text": "The mayor tried a megaphone.",
+  "speed": 1.08,
+  "style": 0.5,
+  "stability": 0.35,
+  "pitch": 1.43,
+  "gap": 0.2
+ },
+ {
+  "id": "mega",
+  "who": "mayor",
+  "voice": "JBFqnCBsd6RMkjVDRZzb",
+  "text": "Good morning!",
+  "gap": 0.05,
+  "style": 0.7
+ },
+ {
+  "id": "try2",
+  "who": "kid",
+  "voice": "pNInz6obpgDQGcFmaJgB",
+  "text": "Nothing. The baker threw a croissant. The sun ate it, and went back to sleep.",
+  "speed": 1.08,
+  "style": 0.5,
+  "stability": 0.35,
+  "pitch": 1.43,
+  "gap": 0.15
+ },
+ {
+  "id": "day3",
+  "who": "kid",
+  "voice": "pNInz6obpgDQGcFmaJgB",
+  "text": "By day three, the whole town was in pajamas. Even the statue.",
+  "speed": 1.08,
+  "style": 0.5,
+  "stability": 0.35,
+  "pitch": 1.43,
+  "gap": 0.15
+ },
+ {
+  "id": "note",
+  "who": "kid",
+  "voice": "pNInz6obpgDQGcFmaJgB",
+  "text": "So Grandpa wrote me a note. It said: Don't shout. Just sit.",
+  "speed": 1.08,
+  "style": 0.5,
+  "stability": 0.35,
+  "pitch": 1.36,
+  "gap": 0.25
+ },
+ {
+  "id": "roof",
+  "who": "kid",
+  "voice": "pNInz6obpgDQGcFmaJgB",
+  "text": "I sat on the roof in the dark, with two cups of cocoa. One for me. One for the sun.",
+  "speed": 1.08,
+  "style": 0.5,
+  "stability": 0.35,
+  "pitch": 1.36,
+  "gap": 0.25,
+  "maxGap": 0.3
+ },
+ {
+  "id": "wait",
+  "who": "kid",
+  "voice": "pNInz6obpgDQGcFmaJgB",
+  "text": "And we waited.",
+  "speed": 1.08,
+  "style": 0.5,
+  "stability": 0.35,
+  "pitch": 1.3,
+  "gap": 0.35
+ },
+ {
+  "id": "truth",
+  "who": "kid",
+  "voice": "pNInz6obpgDQGcFmaJgB",
+  "text": "Forty years. He never woke the sun up. He just kept it company until it was ready.",
+  "speed": 1.08,
+  "style": 0.5,
+  "stability": 0.35,
+  "pitch": 1.33,
+  "gap": 0.7,
+  "maxGap": 0.32
+ },
+ {
+  "id": "whisper",
+  "who": "kid",
+  "voice": "pNInz6obpgDQGcFmaJgB",
+  "text": "Good morning.",
+  "speed": 1.08,
+  "style": 0.2,
+  "stability": 0.35,
+  "pitch": 1.25,
+  "gap": 0.6
+ },
+ {
+  "id": "job",
+  "who": "kid",
+  "voice": "pNInz6obpgDQGcFmaJgB",
+  "text": "Now it's my job. Five a.m. Every single day.",
+  "speed": 1.08,
+  "style": 0.5,
+  "stability": 0.35,
+  "pitch": 1.43,
+  "gap": 1.1
+ },
+ {
+  "id": "sat",
+  "who": "kid",
+  "voice": "pNInz6obpgDQGcFmaJgB",
+  "text": "Except Saturdays. On Saturdays, we both sleep in.",
+  "speed": 1.08,
+  "style": 0.5,
+  "stability": 0.35,
+  "pitch": 1.43,
+  "gap": 0.25
+ },
+ {
+  "id": "end",
+  "who": "kid",
+  "voice": "pNInz6obpgDQGcFmaJgB",
+  "text": "You're welcome.",
+  "speed": 1.08,
+  "style": 0.5,
+  "stability": 0.35,
+  "pitch": 1.36,
+  "gap": 0.45
+ }
+]
