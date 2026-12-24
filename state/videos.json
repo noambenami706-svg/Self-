@@ -1,10 +1,13 @@
 [
   {
     "id": "V-1",
-    "status": "script",
+    "status": "ready",
     "created": 2,
     "title": "What if the Moon disappeared tonight?",
-    "note": "תסריט של 44 שניות מוכן ב-outputs/V-1/script.md. הבא: להכין את הסרטון.",
-    "updated": "2026-12-24T09:14:08.631Z"
+    "note": "46 שניות, כתוביות באנגלית וסאונד מקורי. מחכה לצפייה שלכם.",
+    "updated": "2026-12-24T10:17:09.681Z",
+    "file": "outputs/V-1/video.mp4",
+    "asset": "/_blob/c6430f00dadc7e5ee74c3778a55c89da",
+    "description": "The Moon vanishes. First the night goes dark, then the tides shrink, and then something much slower begins.\n\nAn original animated story with Pip, a very small hermit crab with a very small lantern. The tilt animation is an illustration, not a simulation.\n\nSources: NASA (Moon facts, tides), NOAA (tides), Laskar et al., Nature 1993, Astronomy, Space.com (on the 2011 study), Inside Science.\n\n#Shorts #Moon #Space"
   }
 ]

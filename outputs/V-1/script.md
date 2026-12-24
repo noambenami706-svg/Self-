@@ -1,6 +1,6 @@
 # V-1: What if the Moon disappeared tonight?
 
-Short, 9:16, 44 שניות, אנגלית (עד שהשותפים יענו על Q-4). כתוביות בלבד; אותו טקסט מתאים גם לקריינות אם יאשרו אותה.
+Short, 9:16, 46 שניות, אנגלית (עד שהשותפים יענו על Q-4). כתוביות בלבד; אותו טקסט מתאים גם לקריינות אם יאשרו אותה.
 
 **הרעיון האחד:** הירח נראה כמו קישוט, אבל הוא מזיז את הים ומחזיק את כדור הארץ יציב.
 **הדמות:** פיפ, סרטן נזיר קטן שגר בשלולית על חוף סלעי, עם פנס זעיר על הקונכייה. מקורי שלנו.
@@ -18,8 +18,8 @@ Short, 9:16, 44 שניות, אנגלית (עד שהשותפים יענו על Q-
 | 6 | 0:23-0:27 | פיפ מציץ מהשלולית לים שהתרחק. השמש זורחת, והמים עולים מעט לקראתה ולא מגיעים אליו | They don't stop. The Sun pulls the ocean too. |
 | 7 | 0:27-0:32 | כדור הארץ כסביבון נטוי. חוט עדין שקשר אותו לירח נעלם, והציר מתחיל לנדוד לאט. מונה שנים רץ | But the biggest change is slow. The Moon steadies Earth's tilt. |
 | 8 | 0:32-0:38 | הציר נוטה הלאה, ורצועות הקרח והירוק זזות על הכדור | Without it, the tilt wanders, and the seasons change with it. |
-| 9 | 0:38-0:41 | שתי קשתות זו ליד זו: רחבה מאוד "1993" וצרה "2011" | How far? Scientists still disagree. |
-| 10 | 0:41-0:44 | פיפ מרים את הפנס למקום הריק בשמיים. הירח חוזר, המים עולים אליו, והפריים מתחבר לשוט 1 | So tonight, look up. It's holding more than the sky. |
+| 9 | 0:38-0:41 | שתי קשתות זו מעל זו: רחבה מאוד "1993" וצרה "2011" | How far? Studies disagree. |
+| 10 | 0:41-0:46 | פיפ מרים את הפנס למקום הריק בשמיים. הירח חוזר, המים עולים אליו, והפריים מתחבר לשוט 1 | So tonight, look up. It's holding more than the sky. |
 
 ## עובדות ומקורות
 
@@ -32,7 +32,7 @@ Short, 9:16, 44 שניות, אנגלית (עד שהשותפים יענו על Q-
 | השמש מושכת גם היא את הים | [NASA](https://science.nasa.gov/moon/tides/): מעט פחות מחצי מהכוח של הירח. גם [NOAA](https://oceanservice.noaa.gov/education/tutorial_tides/tides02_cause.html) | נבדק |
 | הירח מייצב את הנטייה, ובלעדיו היא נודדת | [Laskar ואחרים, Nature 1993](https://www.nature.com/articles/361615a0) | נבדק |
 | השינוי איטי | [Astronomy](https://www.astronomy.com/science/what-if-the-moon-disappeared-tomorrow-2/): כנראה לא נרגיש בו בימי חיינו | נבדק |
-| המדענים חלוקים כמה | 1993: אזור כאוטי מכמעט 0° עד בערך 85° (Nature). 2011: רק כ-10° יותר מהיום, לפי [Space.com](https://www.space.com/28472-earth-moon-life-oddity.html) על המחקר של Lissauer. את המאמר מ-2011 עצמו לא קראנו | נבדק, השני ממקור משני |
+| המחקרים חלוקים כמה | 1993: אזור כאוטי מכמעט 0° עד בערך 85° (Nature). 2011: רק כ-10° יותר מהיום, לפי [Space.com](https://www.space.com/28472-earth-moon-life-oddity.html) על המחקר של Lissauer. את המאמר מ-2011 עצמו לא קראנו | נבדק, השני ממקור משני |
 
 ## מה לא נכנס, ולמה
 - "כדור הארץ יתהפך" או "85 מעלות" כעובדה: מחקר מאוחר יותר מצא הרבה פחות.
@@ -44,6 +44,11 @@ Short, 9:16, 44 שניות, אנגלית (עד שהשותפים יענו על Q-
 - בשוט 9 לרשום "not to scale" אם הקשתות לא מדויקות.
 - כתובית עד שתי שורות, הרחק מהשוליים התחתונים שבהם יושבים כפתורי Shorts.
 
+## מה נוצר בפועל
+- `video.mp4`, ונבנה מ-`video.html` ומ-`audio.mjs` (סאונד מקורי שמחושב מנוסחאות, בלי מוזיקה של אחרים ובלי ElevenLabs). הפונט Fredoka מוטמע, ברישיון חופשי (OFL).
+- בשוט 5 הירח מופיע לרגע כדי להראות את הגאות "לפני".
+- הנדנוד בשוט 8 ומונה השנים הם המחשה, לא חישוב.
+
 ## טיוטה לפרסום
 **כותרת:** What if the Moon disappeared tonight?
-**תיאור:** The Moon vanishes. First the night goes dark, then the sea shrinks back, and then something much slower begins. Animated story, with sources: NASA, NOAA, Nature (1993), Astronomy, Space.com, Inside Science.
+**תיאור:** The Moon vanishes. First the night goes dark, then the sea shrinks back, and then something much slower begins. Original animated story. The tilt animation is an illustration, not a simulation. Sources: NASA, NOAA, Nature (1993), Astronomy, Space.com, Inside Science.
