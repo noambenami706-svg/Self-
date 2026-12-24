@@ -1,0 +1,21 @@
+// האפקטים של הפרק. בלי מוזיקה: את השיר מוסיפים מספריית הסאונדים של Shorts בזמן ההעלאה. node outputs/V-8/sound.mjs out.wav
+import fs from 'node:fs';
+import { studio } from '../../tools/sound.mjs';
+const window = {}; new Function('window', fs.readFileSync(new URL('timing.js', import.meta.url), 'utf8'))(window);
+const L = Object.fromEntries(window.TIMING.map(l => [l.id, l])), st = id => L[id].s, e = id => L[id].e, w = (id, i) => L[id].words[i].s, s = studio(50.7);
+const sunUp = (t, g = 1) => { s.pop(t, .16 * g, 380); s.slide(t, 240, 900, .36, .11 * g, 8); [74, 78, 81, 86, 90].forEach((m, i) => s.bell(t + .1 + i * .06, m, .05 * g, 1, i % 2 ? .5 : -.5)); };
+const ring = (t, d) => { for (let x = 0; x < d; x += .055) s.bell(t + x, x % .11 < .055 ? 98 : 101, .035, .12); };
+const snore = (t, g = 1) => { s.slide(t, 95, 120, .55, .1 * g, 16); s.whoosh(t + .6, .55, .1 * g, .2, .06); };
+s.crickets(0, 1.9, .018); sunUp(w('rule', 11) + .12, 1.2); s.crickets(st('grandpa'), 3.8, .012); ring(w('grandpa', 7) - .06, .72); for (let i = 0; i < 4; i++) s.pop(w('grandpa', 12) + i * .17, .07, 260 + (i % 2) * 80);
+sunUp(st('gm') + .38); s.thud(w('fame', 4) + .12, .35, 150); s.bell(w('fame', 4) + .12, 79, .09, 1); for (let i = 0; i < 9; i++) s.pop(w('fame', 6) + .04 + i * .075, .1, 240 + i * 45);
+for (let i = 0; i < 6; i++) s.pop(w('fame', 12) + .1 + i * .24, .05, 500); s.slide(w('fame', 13), 700, 420, .22, .08, 30); s.slide(w('fame', 13) + .28, 640, 380, .3, .07, 30);
+ring(st('me') - .05, w('me', 3) - st('me') + .13); s.thud(w('me', 3) + .12, .45, 120); s.pop(w('me', 3) + .14, .15, 300); s.thud(w('me', 3) + .6, .2, 200);
+s.whoosh(w('lost', 4) - .1, .5, .12, .3, .2); s.whoosh(w('lost', 5) + .1, .4, .1, .3, .2); s.crickets(st('dark') - .1, 1.5, .022); s.thud(st('dark') + .05, .2, 110);
+s.thud(st('try1') + .1, .2, 100); s.slide(st('mega') - .12, 1900, 2300, .14, .05); s.whoosh(st('mega'), 1, .12, .35, .3); snore(w('try2', 0) - .02, 1.1); s.whoosh(w('try2', 3), .55, .4, .08, .35);
+s.slide(w('try2', 6), 200, 520, .3, .1); for (let i = 0; i < 4; i++) { s.whoosh(w('try2', 8) + i * .28, .1, .3, .25, .4); s.pop(w('try2', 8) + i * .28, .1, 180); } s.whoosh(w('try2', 11), .6, .2, .2, .05); snore(w('try2', 14) - .1, 1);
+s.crickets(st('day3'), 3.1, .02); snore(st('day3') + .3, .7); snore(w('day3', 9), 1); s.whoosh(st('note'), .3, .16, .4, .5); s.whoosh(w('note', 6) - .1, .25, .22, .1, .3);
+s.crickets(st('roof') - .1, 5.2, .02); s.pop(w('roof', 13), .06, 700); s.thud(w('roof', 16) + .28, .14, 210); s.wind(st('wait') - .2, 1.6, .06);
+[0, 1, 2].forEach(i => { s.bell(st('truth') - .33 + i * .43, [69, 71, 74][i], .05, 1.2); s.whoosh(st('truth') - .35 + i * .43, .4, .13, .1, .2); }); s.pad(w('truth', 8), 5.4, [50, 57, 62, 66, 69], .02);
+[74, 76, 78, 81, 83, 86].forEach((m, i) => s.bell(e('whisper') + .12 + i * .16, m, .05, 1.5, i % 2 ? .5 : -.5)); ring(w('job', 4) - .04, .55); for (let i = 0; i < 4; i++) sunUp(w('job', 6) + .05 + i * .36, .55);
+s.slide(w('sat', 0), 420, 130, .5, .12); s.crickets(st('sat') + .4, 5, .02); snore(w('sat', 2), .9); snore(w('sat', 5), 1.1); s.pop(st('end') - .03, .12, 620); s.bell(st('end'), 90, .05, .7); snore(e('end') + .8, 1);
+s.save(process.argv[2]);
