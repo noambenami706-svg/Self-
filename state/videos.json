@@ -40,11 +40,11 @@
     "created": 1,
     "title": "In this town, \"I'm fine\" makes you float",
     "file": "outputs/V-5/video.mp4",
-    "asset": "/_blob/c3bb53036df6b52a053af83306bb1486",
-    "approved": true,
+    "asset": "/_blob/f381e6777243179ab4b4ad94047c7906",
+    "approved": false,
     "kids": false,
     "synthetic": false,
-    "note": "57 שניות. קריין מהיר בסגנון הטרנד ומנגינה מקורית שלנו.",
+    "note": "57 שניות, בלי מוזיקה בקובץ. מעלים מהטלפון ומוסיפים שם את השיר Numbers של TEMPOREX. לא להעלות אוטומטית.",
     "tags": [
       "in this town",
       "animation",
@@ -52,7 +52,7 @@
       "shorts"
     ],
     "description": "In this town, every time you lie and say \"I'm fine\", you float one foot higher.\nThen one night, Dad's shoes were by the door. But no Dad.\n\nOriginal story, characters and animation. Narrated with AI voices.\n\n#inthistown #animation #shorts",
-    "updated": "2026-12-24T11:59:32.988Z"
+    "updated": "2026-12-24T12:15:25.990Z"
   },
   {
     "id": "V-6",

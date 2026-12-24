@@ -30,3 +30,6 @@
 {"id":"f-my1ie8ho-8es5","at":"2026-12-24T11:59:32.987Z","day":1,"from":"scout","to":"builder","kind":"handoff","text":"מצאתי את הקול ואת המנגינה של הסרטונים הגדולים!"}
 {"id":"f-my1ie8ho-e7cw","at":"2026-12-24T11:59:32.988Z","day":1,"from":"cfo","to":"builder","kind":"talk","text":"את השיר עצמו לא מכניסים, הוא של מישהו אחר."}
 {"id":"f-my1ie8ho-f9r5","at":"2026-12-24T11:59:32.989Z","day":1,"from":"builder","to":"owners","kind":"update","text":"הלחנתי מנגינה משלנו באותו סגנון, והחלפתי קריין."}
+{"id":"f-my1iynty-uyle","at":"2026-12-24T12:15:25.990Z","day":1,"from":"ceo","to":"all","kind":"talk","text":"בעל העיר רוצה את השיר האמיתי. מפסיקים להלחין."}
+{"id":"f-my1iynty-4oru","at":"2026-12-24T12:15:25.991Z","day":1,"from":"cfo","to":"all","kind":"talk","text":"אם מוסיפים אותו מתוך יוטיוב, זה מותר ולא פוגע בכסף."}
+{"id":"f-my1iynty-0nzj","at":"2026-12-24T12:15:25.992Z","day":1,"from":"builder","to":"owners","kind":"update","text":"הפרק משופר ומוכן. חסר רק השיר, בזמן ההעלאה."}
