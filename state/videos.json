@@ -64,11 +64,11 @@
   },
   {
     "id": "V-7",
-    "status": "ready",
+    "status": "uploaded",
     "created": 1,
     "title": "In this town, every door you slam disappears",
-    "note": "59 שניות, בלי מוזיקה בקובץ. מעלים מהטלפון ומוסיפים שם את השיר Numbers של TEMPOREX. לא להעלות אוטומטית.",
-    "updated": "2026-12-24T12:35:30.861Z",
+    "note": "עלה מהטלפון ב-25.12. 22 צפיות אחרי בערך שעה.",
+    "updated": "2026-12-25T07:14:04.988Z",
     "file": "outputs/V-7/video.mp4",
     "asset": "/_blob/6e4ff105fc2e70d3416c2aaaddbf118d",
     "approved": false,
@@ -80,7 +80,10 @@
       "story",
       "shorts"
     ],
-    "description": "In this town, every door you slam disappears. Forever.\nSo I slammed my last one. With me inside.\n\nOriginal story, characters and animation. Narrated with AI voices.\n\n#inthistown #animation #shorts"
+    "description": "In this town, every door you slam disappears. Forever.\nSo I slammed my last one. With me inside.\n\nOriginal story, characters and animation. Narrated with AI voices.\n\n#inthistown #animation #shorts",
+    "youtube": "koahx8XU_ZI",
+    "uploadedAt": "2026-12-25T06:21:18.000Z",
+    "views": 22
   },
   {
     "id": "V-8",
@@ -133,5 +136,13 @@
     "title": "In this town, it only snows on lonely houses",
     "note": "יש סרטונים קרובים מאוד.",
     "updated": "2026-12-24T13:13:58.733Z"
+  },
+  {
+    "id": "V-13",
+    "status": "script",
+    "created": 2,
+    "title": "In this town, all the police are grandmas",
+    "note": "תסריט מוכן ב-outputs/V-13. הבא: קולות, מקומות חדשים והפקה.",
+    "updated": "2026-12-25T07:14:23.618Z"
   }
 ]
