@@ -139,10 +139,22 @@
   },
   {
     "id": "V-13",
-    "status": "script",
+    "status": "ready",
     "created": 2,
     "title": "In this town, all the police are grandmas",
-    "note": "תסריט מוכן ב-outputs/V-13. הבא: קולות, מקומות חדשים והפקה.",
-    "updated": "2026-12-25T07:14:23.618Z"
+    "note": "52 שניות, בלי מוזיקה בקובץ. מעלים מהטלפון ומוסיפים שם את השיר. לא להעלות אוטומטית.",
+    "updated": "2026-12-25T08:31:21.447Z",
+    "file": "outputs/V-13/video.mp4",
+    "asset": "/_blob/9153c82cbbf4632e94230e51d7487db1",
+    "approved": false,
+    "kids": false,
+    "synthetic": false,
+    "tags": [
+      "in this town",
+      "animation",
+      "story",
+      "shorts"
+    ],
+    "description": "In this town, all the police are grandmas.\nI'm their most wanted. I haven't called mine in three weeks.\n\nOriginal story, characters and animation. Narrated with AI voices.\n\n#inthistown #animation #shorts"
   }
 ]

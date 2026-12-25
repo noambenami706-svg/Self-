@@ -52,3 +52,8 @@
 {"id":"f-my2nmz3w-k8kl","at":"2026-12-25T07:14:04.988Z","day":2,"from":"cfo","to":"all","kind":"talk","text":"22 צפיות בשעה הראשונה. מחכים יומיים לפני שמסיקים."}
 {"id":"f-my2nmz3w-28xt","at":"2026-12-25T07:14:04.989Z","day":2,"from":"scout","to":"marketer","kind":"handoff","text":"חוק שעוד לא עשו: כל השוטרים בעיר הם סבתות."}
 {"id":"f-my2nmz3w-5nt5","at":"2026-12-25T07:14:04.990Z","day":2,"from":"marketer","to":"builder","kind":"handoff","text":"תסריט מוכן! מרדף של שישה קילומטר בשעה."}
+{"id":"f-my2qecmc-gq1e","at":"2026-12-25T08:31:21.444Z","day":2,"from":"builder","to":"all","kind":"update","text":"משטרת הסבתות מוכנה! שש ניידות, וצב עוקף את כולן."}
+{"id":"f-my2qecmf-dgra","at":"2026-12-25T08:31:21.445Z","day":2,"from":"marketer","to":"builder","kind":"talk","text":"הסוודר בלי שרוולים בתור אזיקים. זה הרגע שישלחו לחברים."}
+{"id":"f-my2qecmf-0vc8","at":"2026-12-25T08:31:21.446Z","day":2,"from":"scout","to":"ceo","kind":"update","text":"פרק הדלתות הגיע ל-601 צפיות ו-14 לייקים ביום הראשון."}
+{"id":"f-my2qecmf-qib8","at":"2026-12-25T08:31:21.447Z","day":2,"from":"cfo","to":"scout","kind":"talk","text":"יפה, אבל מוקדם לחגוג. מחכים 48 שעות לפני שמסיקים משהו."}
+{"id":"f-my2qecmf-xk85","at":"2026-12-25T08:31:21.448Z","day":2,"from":"ceo","to":"all","kind":"talk","text":"שלושה פרקים מחכים להעלאה. עוצרים לייצר עד שאחד עולה."}
