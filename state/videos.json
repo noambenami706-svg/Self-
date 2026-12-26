@@ -67,8 +67,8 @@
     "status": "uploaded",
     "created": 1,
     "title": "In this town, every door you slam disappears",
-    "note": "עלה מהטלפון ב-25.12. 22 צפיות אחרי בערך שעה.",
-    "updated": "2026-12-25T07:14:04.988Z",
+    "note": "עלה מהטלפון ב-25.12. 1,128 צפיות ו-22 לייקים אחרי יממה.",
+    "updated": "2026-12-26T08:00:50.363Z",
     "file": "outputs/V-7/video.mp4",
     "asset": "/_blob/6e4ff105fc2e70d3416c2aaaddbf118d",
     "approved": false,
@@ -83,15 +83,15 @@
     "description": "In this town, every door you slam disappears. Forever.\nSo I slammed my last one. With me inside.\n\nOriginal story, characters and animation. Narrated with AI voices.\n\n#inthistown #animation #shorts",
     "youtube": "koahx8XU_ZI",
     "uploadedAt": "2026-12-25T06:21:18.000Z",
-    "views": 22
+    "views": 1128
   },
   {
     "id": "V-8",
-    "status": "ready",
+    "status": "uploaded",
     "created": 1,
     "title": "In this town, the sun only comes up if you say good morning",
-    "note": "51 שניות, בלי מוזיקה בקובץ. מעלים מהטלפון ומוסיפים שם את השיר Numbers של TEMPOREX. לא להעלות אוטומטית.",
-    "updated": "2026-12-24T14:29:14.909Z",
+    "note": "נועם העלה מהטלפון ב-26.12.",
+    "updated": "2026-12-26T08:00:50.362Z",
     "file": "outputs/V-8/video.mp4",
     "asset": "/_blob/630c3cb73366c1ac33682715a84f03cb",
     "approved": false,
@@ -103,7 +103,9 @@
       "story",
       "shorts"
     ],
-    "description": "In this town, the sun only comes up if somebody says good morning to it.\nFor forty years, that was my grandpa. Then he lost his voice.\n\nOriginal story, characters and animation. Narrated with AI voices.\n\n#inthistown #animation #shorts"
+    "description": "In this town, the sun only comes up if somebody says good morning to it.\nFor forty years, that was my grandpa. Then he lost his voice.\n\nOriginal story, characters and animation. Narrated with AI voices.\n\n#inthistown #animation #shorts",
+    "youtube": "2jMaAlhpxgg",
+    "uploadedAt": "2026-12-26T07:59:00.000Z"
   },
   {
     "id": "V-9",
