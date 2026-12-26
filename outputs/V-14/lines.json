@@ -1,0 +1,213 @@
+[
+ {
+  "id": "rule",
+  "who": "kid",
+  "voice": "pNInz6obpgDQGcFmaJgB",
+  "speed": 1.08,
+  "style": 0.5,
+  "stability": 0.35,
+  "pitch": 1.43,
+  "text": "In this town, you can return anything to the store. If you have the receipt.",
+  "gap": 0.05
+ },
+ {
+  "id": "folks",
+  "who": "kid",
+  "voice": "pNInz6obpgDQGcFmaJgB",
+  "speed": 1.08,
+  "style": 0.5,
+  "stability": 0.35,
+  "pitch": 1.43,
+  "text": "The mayor returned his haircut. The teacher returned Monday. The baker returned his mustache. Then he missed it.",
+  "gap": 0.15
+ },
+ {
+  "id": "me",
+  "who": "kid",
+  "voice": "pNInz6obpgDQGcFmaJgB",
+  "speed": 1.08,
+  "style": 0.5,
+  "stability": 0.35,
+  "pitch": 1.43,
+  "text": "But me? I have a little brother.",
+  "gap": 0.22
+ },
+ {
+  "id": "licks",
+  "who": "kid",
+  "voice": "pNInz6obpgDQGcFmaJgB",
+  "speed": 1.08,
+  "style": 0.5,
+  "stability": 0.35,
+  "pitch": 1.43,
+  "text": "He licks things. He says if you lick it, it's yours. My sandwich. My pillow. The dog.",
+  "gap": 0.15
+ },
+ {
+  "id": "found",
+  "who": "kid",
+  "voice": "pNInz6obpgDQGcFmaJgB",
+  "speed": 1.08,
+  "style": 0.5,
+  "stability": 0.35,
+  "pitch": 1.43,
+  "text": "Then one day, under the couch, I found his receipt.",
+  "gap": 0.25
+ },
+ {
+  "id": "why",
+  "who": "clerk",
+  "voice": "nPczCjzI2devNBz1zQrb",
+  "style": 0.2,
+  "stability": 0.6,
+  "text": "Reason for return?",
+  "gap": 0.3
+ },
+ {
+  "id": "sticky",
+  "who": "kid",
+  "voice": "pNInz6obpgDQGcFmaJgB",
+  "speed": 1.08,
+  "style": 0.5,
+  "stability": 0.35,
+  "pitch": 1.43,
+  "text": "He's sticky.",
+  "gap": 0.2
+ },
+ {
+  "id": "swap",
+  "who": "kid",
+  "voice": "pNInz6obpgDQGcFmaJgB",
+  "speed": 1.08,
+  "style": 0.5,
+  "stability": 0.35,
+  "pitch": 1.43,
+  "text": "So they put him on a shelf. And they gave me a bike.",
+  "gap": 0.25
+ },
+ {
+  "id": "best",
+  "who": "kid",
+  "voice": "pNInz6obpgDQGcFmaJgB",
+  "speed": 1.08,
+  "style": 0.5,
+  "stability": 0.35,
+  "pitch": 1.43,
+  "text": "Best day of my life! My own sandwich. My own pillow. I did a wheelie!",
+  "gap": 0.2
+ },
+ {
+  "id": "nobody",
+  "who": "kid",
+  "voice": "pNInz6obpgDQGcFmaJgB",
+  "speed": 1.08,
+  "style": 0.5,
+  "stability": 0.35,
+  "pitch": 1.34,
+  "text": "I looked back to see if he saw it.",
+  "gap": 0.35
+ },
+ {
+  "id": "run",
+  "who": "kid",
+  "voice": "pNInz6obpgDQGcFmaJgB",
+  "speed": 1.08,
+  "style": 0.5,
+  "stability": 0.35,
+  "pitch": 1.38,
+  "text": "So I ran back to the store. Aisle nine. The shelf was empty.",
+  "gap": 0.6
+ },
+ {
+  "id": "counter",
+  "who": "kid",
+  "voice": "pNInz6obpgDQGcFmaJgB",
+  "speed": 1.08,
+  "style": 0.5,
+  "stability": 0.35,
+  "pitch": 1.34,
+  "text": "And there he was. At the counter. With his piggy bank.",
+  "gap": 0.4
+ },
+ {
+  "id": "ask",
+  "who": "bro",
+  "voice": "EXAVITQu4vr4xnSDxMaL",
+  "style": 0.5,
+  "stability": 0.4,
+  "pitch": 1.35,
+  "text": "How much is my brother?",
+  "gap": 0.35
+ },
+ {
+  "id": "have",
+  "who": "clerk",
+  "voice": "nPczCjzI2devNBz1zQrb",
+  "style": 0.2,
+  "stability": 0.6,
+  "text": "How much do you have?",
+  "gap": 0.35
+ },
+ {
+  "id": "two",
+  "who": "bro",
+  "voice": "EXAVITQu4vr4xnSDxMaL",
+  "style": 0.5,
+  "stability": 0.4,
+  "pitch": 1.35,
+  "text": "Two dollars. And a button.",
+  "gap": 0.3
+ },
+ {
+  "id": "line",
+  "who": "kid",
+  "voice": "pNInz6obpgDQGcFmaJgB",
+  "speed": 1.08,
+  "style": 0.5,
+  "stability": 0.35,
+  "pitch": 1.34,
+  "text": "The whole line went quiet.",
+  "gap": 0.35
+ },
+ {
+  "id": "costs",
+  "who": "clerk",
+  "voice": "nPczCjzI2devNBz1zQrb",
+  "style": 0.35,
+  "stability": 0.6,
+  "text": "That's exactly what he costs.",
+  "gap": 0.45
+ },
+ {
+  "id": "home",
+  "who": "kid",
+  "voice": "pNInz6obpgDQGcFmaJgB",
+  "speed": 1.08,
+  "style": 0.5,
+  "stability": 0.35,
+  "pitch": 1.36,
+  "text": "So he bought me. We walked home. And I asked for the receipt.",
+  "gap": 0.45
+ },
+ {
+  "id": "ate",
+  "who": "bro",
+  "voice": "EXAVITQu4vr4xnSDxMaL",
+  "style": 0.5,
+  "stability": 0.4,
+  "pitch": 1.35,
+  "text": "I ate it.",
+  "gap": 0.3
+ },
+ {
+  "id": "end",
+  "who": "kid",
+  "voice": "pNInz6obpgDQGcFmaJgB",
+  "speed": 1.08,
+  "style": 0.5,
+  "stability": 0.35,
+  "pitch": 1.36,
+  "text": "Then he licked my arm. So I guess that's final.",
+  "gap": 0.45
+ }
+]
