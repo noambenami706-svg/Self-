@@ -91,7 +91,7 @@
     "created": 1,
     "title": "In this town, the sun only comes up if you say good morning",
     "note": "נועם העלה מהטלפון ב-26.12.",
-    "updated": "2026-12-26T08:00:50.362Z",
+    "updated": "2026-12-26T10:47:54.838Z",
     "file": "outputs/V-8/video.mp4",
     "asset": "/_blob/630c3cb73366c1ac33682715a84f03cb",
     "approved": false,
@@ -105,7 +105,8 @@
     ],
     "description": "In this town, the sun only comes up if somebody says good morning to it.\nFor forty years, that was my grandpa. Then he lost his voice.\n\nOriginal story, characters and animation. Narrated with AI voices.\n\n#inthistown #animation #shorts",
     "youtube": "2jMaAlhpxgg",
-    "uploadedAt": "2026-12-26T07:59:00.000Z"
+    "uploadedAt": "2026-12-26T07:59:00.000Z",
+    "views": 736
   },
   {
     "id": "V-9",
@@ -161,11 +162,23 @@
   },
   {
     "id": "V-14",
-    "status": "script",
+    "status": "ready",
     "created": 3,
     "title": "In this town, you can return anything to the store",
-    "note": "תסריט מוכן ב-outputs/V-14. הבא: קולות, חנות, אח קטן והפקה.",
-    "updated": "2026-12-26T09:13:09.882Z"
+    "note": "47 שניות, בלי מוזיקה בקובץ. מעלים מהטלפון ומוסיפים שם את השיר. לא להעלות אוטומטית.",
+    "updated": "2026-12-26T10:47:54.838Z",
+    "file": "outputs/V-14/video.mp4",
+    "asset": "/_blob/5b23395f7be7c7309dcbe4c4b29f9bc7",
+    "approved": false,
+    "kids": false,
+    "synthetic": false,
+    "tags": [
+      "in this town",
+      "animation",
+      "story",
+      "shorts"
+    ],
+    "description": "In this town, you can return anything to the store. If you have the receipt.\nI found one for my little brother.\n\nOriginal story, characters and animation. Narrated with AI voices.\n\n#inthistown #animation #shorts"
   },
   {
     "id": "V-15",
