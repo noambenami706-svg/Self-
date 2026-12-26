@@ -68,7 +68,7 @@
     "created": 1,
     "title": "In this town, every door you slam disappears",
     "note": "עלה מהטלפון ב-25.12. 1,128 צפיות ו-22 לייקים אחרי יממה.",
-    "updated": "2026-12-26T08:00:50.363Z",
+    "updated": "2026-12-26T08:13:02.627Z",
     "file": "outputs/V-7/video.mp4",
     "asset": "/_blob/6e4ff105fc2e70d3416c2aaaddbf118d",
     "approved": false,
@@ -83,7 +83,7 @@
     "description": "In this town, every door you slam disappears. Forever.\nSo I slammed my last one. With me inside.\n\nOriginal story, characters and animation. Narrated with AI voices.\n\n#inthistown #animation #shorts",
     "youtube": "koahx8XU_ZI",
     "uploadedAt": "2026-12-25T06:21:18.000Z",
-    "views": 1128
+    "views": 1487
   },
   {
     "id": "V-8",
@@ -158,5 +158,29 @@
       "shorts"
     ],
     "description": "In this town, all the police are grandmas.\nI'm their most wanted. I haven't called mine in three weeks.\n\nOriginal story, characters and animation. Narrated with AI voices.\n\n#inthistown #animation #shorts"
+  },
+  {
+    "id": "V-14",
+    "status": "idea",
+    "created": 3,
+    "title": "In this town, you can return anything to the store",
+    "note": "רות אישרה, ראשון בתור. עם קבלה מחזירים הכול: שיער, יום שני, מורה. הילד מחזיר את אחיו הקטן ומתחרט. טוויסט אפשרי: האח כבר ניסה לקנות אותו בחזרה בכל החסכונות. בחיפוש ביוטיוב לא מצאנו פרק כזה.",
+    "updated": "2026-12-26T08:13:02.627Z"
+  },
+  {
+    "id": "V-15",
+    "status": "idea",
+    "created": 3,
+    "title": "In this town, you pay for everything with jokes",
+    "note": "סבא עם בדיחות קרש הוא מיליונר. הילד לא מצחיק, ולכן עני. בחיפוש לא מצאנו פרק כזה.",
+    "updated": "2026-12-26T08:13:02.627Z"
+  },
+  {
+    "id": "V-16",
+    "status": "idea",
+    "created": 3,
+    "title": "In this town, your first word becomes your job",
+    "note": "האופה אמר לחם. המילה הראשונה של הילד הייתה לא. בחיפוש לא מצאנו פרק כזה.",
+    "updated": "2026-12-26T08:13:02.627Z"
   }
 ]
