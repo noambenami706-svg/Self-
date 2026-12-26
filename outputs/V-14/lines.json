@@ -18,7 +18,7 @@
   "style": 0.5,
   "stability": 0.35,
   "pitch": 1.43,
-  "text": "The mayor returned his haircut. The teacher returned Monday. The baker returned his mustache. Then he missed it.",
+  "text": "The mayor returned his haircut. The teacher returned Monday. The baker returned his mustache.",
   "gap": 0.15
  },
  {
@@ -40,7 +40,7 @@
   "style": 0.5,
   "stability": 0.35,
   "pitch": 1.43,
-  "text": "He licks things. He says if you lick it, it's yours. My sandwich. My pillow. The dog.",
+  "text": "He thinks if you lick it, it's yours. My sandwich. My pillow. The dog.",
   "gap": 0.15
  },
  {
@@ -51,7 +51,7 @@
   "style": 0.5,
   "stability": 0.35,
   "pitch": 1.43,
-  "text": "Then one day, under the couch, I found his receipt.",
+  "text": "Then one day, I found his receipt.",
   "gap": 0.25
  },
  {
@@ -82,7 +82,7 @@
   "style": 0.5,
   "stability": 0.35,
   "pitch": 1.43,
-  "text": "So they put him on a shelf. And they gave me a bike.",
+  "text": "So they put him on a shelf, and gave me a bike.",
   "gap": 0.25
  },
  {
@@ -93,7 +93,7 @@
   "style": 0.5,
   "stability": 0.35,
   "pitch": 1.43,
-  "text": "Best day of my life! My own sandwich. My own pillow. I did a wheelie!",
+  "text": "Best day of my life! My own sandwich. I did a wheelie!",
   "gap": 0.2
  },
  {
@@ -115,7 +115,7 @@
   "style": 0.5,
   "stability": 0.35,
   "pitch": 1.38,
-  "text": "So I ran back to the store. Aisle nine. The shelf was empty.",
+  "text": "So I ran back. Aisle nine. The shelf was empty.",
   "gap": 0.6
  },
  {
